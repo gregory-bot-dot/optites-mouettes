@@ -4,6 +4,7 @@
 // ========================================
 // O P'TITES MOUETTES
 // MODULE GESTION DES STOCKS
+// Historique des mouvements
 // ========================================
 
 (() => {
@@ -16,6 +17,13 @@
 
     try {
       products = JSON.parse(localStorage.getItem(storageKey) || "[]");
+
+      products = products.map(product => ({
+        ...product,
+        movements: Array.isArray(product.movements)
+          ? product.movements
+          : []
+      }));
     } catch (error) {
       products = [];
     }
@@ -25,13 +33,20 @@
     }
 
     function escapeHTML(value) {
-      return String(value).replace(/[&<>"']/g, (char) => ({
+      return String(value).replace(/[&<>"']/g, char => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
         "'": "&#039;"
       })[char]);
+    }
+
+    function formatDate(date) {
+      return new Date(date).toLocaleString("fr-FR", {
+        dateStyle: "short",
+        timeStyle: "short"
+      });
     }
 
     function display() {
@@ -52,35 +67,44 @@
           <p>Suivi des produits et des quantités disponibles.</p>
         </section>
 
-        <div class="welcome-card">
+        <section class="welcome-card">
           <h3>Vue d'ensemble</h3>
           <p>Produits enregistrés : <strong>${total}</strong></p>
-          <p>Alertes de stock faible : <strong>${low}</strong></p>
-        </div>
+          <p>Alertes de stock faible :
+            <strong>${low}</strong>
+          </p>
+        </section>
 
         <section class="welcome-card">
           <h3>Ajouter un produit</h3>
 
           <form id="stock-form">
             <label>Nom du produit</label>
-            <input id="stock-name" required placeholder="Ex : Couches taille 4">
+            <input id="stock-name" required
+              placeholder="Ex : Couches taille 4">
 
             <label>Catégorie</label>
             <select id="stock-category" required>
-              ${categories.map(c => `<option>${c}</option>`).join("")}
+              ${categories.map(c =>
+                `<option>${c}</option>`
+              ).join("")}
             </select>
 
             <label>Quantité actuelle</label>
-            <input id="stock-quantity" type="number" min="0" step="0.01" required>
+            <input id="stock-quantity" type="number"
+              min="0" step="0.01" required>
 
             <label>Stock minimum souhaité</label>
-            <input id="stock-minimum" type="number" min="0" step="0.01" value="1" required>
+            <input id="stock-minimum" type="number"
+              min="0" step="0.01" value="1" required>
 
             <label>Unité</label>
-            <input id="stock-unit" required placeholder="Ex : paquets, litres, pièces">
+            <input id="stock-unit" required
+              placeholder="Ex : paquets, litres, pièces">
 
             <label>Fournisseur (facultatif)</label>
-            <input id="stock-supplier" placeholder="Nom du fournisseur">
+            <input id="stock-supplier"
+              placeholder="Nom du fournisseur">
 
             <button type="submit">Enregistrer le produit</button>
           </form>
@@ -94,23 +118,70 @@
               <article style="border-bottom:1px solid #ddd;padding:12px 0;">
                 <strong>${escapeHTML(p.name)}</strong>
                 <p>${escapeHTML(p.category)}</p>
-                <p>Disponible : ${p.quantity} ${escapeHTML(p.unit)}</p>
-                <p>Stock minimum : ${p.minimum} ${escapeHTML(p.unit)}</p>
-                <p>Fournisseur : ${escapeHTML(p.supplier || "Non renseigné")}</p>
+
+                <p>Disponible :
+                  <strong>${p.quantity} ${escapeHTML(p.unit)}</strong>
+                </p>
+
+                <p>Stock minimum :
+                  ${p.minimum} ${escapeHTML(p.unit)}
+                </p>
+
+                <p>Fournisseur :
+                  ${escapeHTML(p.supplier || "Non renseigné")}
+                </p>
+
                 <p>${p.quantity <= p.minimum
                   ? "⚠️ Stock faible"
-                  : "✅ Stock suffisant"}</p>
+                  : "✅ Stock suffisant"}
+                </p>
 
-                <button type="button" data-entry="${index}">Entrée de stock</button>
-                <button type="button" data-exit="${index}">Sortie de stock</button>
-                <button type="button" data-delete="${index}">Supprimer</button>
+                <button type="button" data-entry="${index}">
+                  Entrée de stock
+                </button>
+
+                <button type="button" data-exit="${index}">
+                  Sortie de stock
+                </button>
+
+                <button type="button" data-history="${index}">
+                  Voir l'historique
+                </button>
+
+                <button type="button" data-delete="${index}">
+                  Supprimer
+                </button>
+
+                <div id="history-${index}" hidden
+                  style="margin-top:12px;padding:10px;background:#f5f5f5;border-radius:8px;">
+                  <strong>Historique des mouvements</strong>
+
+                  ${
+                    p.movements.length
+                      ? [...p.movements].reverse().map(m => `
+                        <p style="border-bottom:1px solid #ddd;padding:8px 0;">
+                          ${m.type === "entry"
+                            ? "🟢 Entrée"
+                            : "🔴 Sortie"}
+                          : ${m.quantity} ${escapeHTML(p.unit)}
+                          <br>
+                          Stock après opération :
+                          <strong>${m.stockAfter ?? "Non renseigné"}
+                            ${escapeHTML(p.unit)}</strong>
+                          <br>
+                          <small>${formatDate(m.date)}</small>
+                        </p>
+                      `).join("")
+                      : "<p>Aucun mouvement enregistré.</p>"
+                  }
+                </div>
               </article>
             `).join("") : "<p>Aucun produit enregistré pour le moment.</p>"}
           </div>
         </section>
       `;
 
-      container.querySelector("#stock-form").addEventListener("submit", (event) => {
+      container.querySelector("#stock-form").addEventListener("submit", event => {
         event.preventDefault();
 
         const name = container.querySelector("#stock-name").value.trim();
@@ -129,7 +200,12 @@
           minimum,
           unit,
           supplier,
-          movements: []
+          movements: [{
+            type: "initial",
+            quantity,
+            stockAfter: quantity,
+            date: new Date().toISOString()
+          }]
         });
 
         save();
@@ -148,11 +224,25 @@
         });
       });
 
+      container.querySelectorAll("[data-history]").forEach(button => {
+        button.addEventListener("click", () => {
+          const index = Number(button.dataset.history);
+          const history = container.querySelector("#history-" + index);
+
+          if (history) {
+            history.hidden = !history.hidden;
+            button.textContent = history.hidden
+              ? "Voir l'historique"
+              : "Masquer l'historique";
+          }
+        });
+      });
+
       container.querySelectorAll("[data-delete]").forEach(button => {
         button.addEventListener("click", () => {
           const index = Number(button.dataset.delete);
 
-          if (confirm("Supprimer ce produit de l'inventaire ?")) {
+          if (confirm("Supprimer ce produit et son historique ?")) {
             products.splice(index, 1);
             save();
             display();
@@ -183,6 +273,7 @@
       product.movements.push({
         type,
         quantity,
+        stockAfter: product.quantity,
         date: new Date().toISOString()
       });
 
@@ -190,6 +281,7 @@
       display();
     }
 
+    save();
     display();
   }
 
