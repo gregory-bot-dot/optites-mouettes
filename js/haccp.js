@@ -46,63 +46,78 @@
         <p>Établissement de ${escapeHTML(establishment)}</p>
       </section>
 
-      <section class="welcome-card">
-        <h2>Nouveau relevé</h2>
+      <div class="haccp-tabs">
+        <button type="button" class="haccp-tab active"
+          data-tab="form">
+          ＋ Nouveau relevé
+        </button>
+        <button type="button" class="haccp-tab"
+          data-tab="history">
+          ☷ Historique
+        </button>
+      </div>
 
-        <form id="haccp-temp-form">
-          <label for="haccp-equipment">Équipement</label>
-          <select id="haccp-equipment" required>
-            ${equipment.map((item, index) => `
-              <option value="${index}">
-                ${item.name} (${item.min} à ${item.max} °C)
-              </option>
-            `).join("")}
-          </select>
+      <section class="haccp-panel" id="haccp-form-panel">
+        <section class="welcome-card">
+          <h2>Nouveau relevé</h2>
 
-          <label for="haccp-temperature">Température mesurée (°C)</label>
-          <input id="haccp-temperature"
-            type="number" step="0.1" required
-            placeholder="Ex : 3.5">
+          <form id="haccp-temp-form">
+            <label for="haccp-equipment">Équipement</label>
+            <select id="haccp-equipment" required>
+              ${equipment.map((item, index) => `
+                <option value="${index}">
+                  ${item.name} (${item.min} à ${item.max} °C)
+                </option>
+              `).join("")}
+            </select>
 
-          <div id="haccp-temp-status"></div>
+            <label for="haccp-temperature">Température mesurée (°C)</label>
+            <input id="haccp-temperature"
+              type="number" step="0.1" required
+              placeholder="Ex : 3.5">
 
-          <div id="haccp-corrective-wrapper" hidden>
-            <label for="haccp-corrective">
-              Action corrective obligatoire
-            </label>
-            <textarea id="haccp-corrective" rows="3"
-              placeholder="Décrire l'action effectuée..."></textarea>
-          </div>
+            <div id="haccp-temp-status"></div>
 
-          <label for="haccp-operator">Nom de l'opérateur</label>
-          <input id="haccp-operator" type="text"
-            required placeholder="Nom et prénom">
+            <div id="haccp-corrective-wrapper" hidden>
+              <label for="haccp-corrective">
+                Action corrective obligatoire
+              </label>
+              <textarea id="haccp-corrective" rows="3"
+                placeholder="Décrire l'action effectuée..."></textarea>
+            </div>
 
-          <button type="submit" class="primary-button"
-            id="haccp-save-button">
-            Enregistrer le relevé
-          </button>
+            <label for="haccp-operator">Nom de l'opérateur</label>
+            <input id="haccp-operator" type="text"
+              required placeholder="Nom et prénom">
 
-          <p id="haccp-temp-message"></p>
-        </form>
+            <button type="submit" class="primary-button"
+              id="haccp-save-button">
+              Enregistrer le relevé
+            </button>
+
+            <p id="haccp-temp-message"></p>
+          </form>
+        </section>
       </section>
 
-      <section class="welcome-card">
-        <h2>📋 Historique des relevés</h2>
+      <section class="haccp-panel" id="haccp-history-panel" hidden>
+        <section class="welcome-card">
+          <h2>📋 Historique des relevés</h2>
 
-        <div class="haccp-filters">
-          <button type="button" data-filter="today" class="primary-button">
-            Aujourd'hui
-          </button>
-          <button type="button" data-filter="week" class="logout-button">
-            7 jours
-          </button>
-          <button type="button" data-filter="all" class="logout-button">
-            Tout
-          </button>
-        </div>
+          <div class="haccp-filters">
+            <button type="button" data-filter="today" class="primary-button">
+              Aujourd'hui
+            </button>
+            <button type="button" data-filter="week" class="logout-button">
+              7 jours
+            </button>
+            <button type="button" data-filter="all" class="logout-button">
+              Tout
+            </button>
+          </div>
 
-        <div id="haccp-temp-list">Chargement des relevés...</div>
+          <div id="haccp-temp-list">Chargement des relevés...</div>
+        </section>
       </section>
 
       <button type="button" class="logout-button" id="haccp-back">
@@ -121,10 +136,28 @@
     const saveButton = container.querySelector("#haccp-save-button");
     const list = container.querySelector("#haccp-temp-list");
     const filterButtons = container.querySelectorAll("[data-filter]");
+    const tabButtons = container.querySelectorAll("[data-tab]");
+    const formPanel = container.querySelector("#haccp-form-panel");
+    const historyPanel = container.querySelector("#haccp-history-panel");
 
     let allRecords = [];
     let activeFilter = "today";
 
+    // NAVIGATION ENTRE LES ONGLETS
+    tabButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        const tab = button.dataset.tab;
+
+        tabButtons.forEach(item => {
+          item.classList.toggle("active", item === button);
+        });
+
+        formPanel.hidden = tab !== "form";
+        historyPanel.hidden = tab !== "history";
+      });
+    });
+
+    // CONTRÔLE DES TEMPÉRATURES
     function checkTemperature() {
       const item = equipment[Number(selector.value)];
 
@@ -150,6 +183,7 @@
     selector.addEventListener("change", checkTemperature);
     temperature.addEventListener("input", checkTemperature);
 
+    // AFFICHAGE DE L'HISTORIQUE
     function displayRecords() {
       const now = new Date();
       const todayKey = localDateKey(now);
@@ -180,10 +214,7 @@
 
       filterButtons.forEach(button => {
         const active = button.dataset.filter === activeFilter;
-
-        button.className = active
-          ? "primary-button"
-          : "logout-button";
+        button.className = active ? "primary-button" : "logout-button";
       });
 
       if (!filtered.length) {
@@ -197,7 +228,7 @@
           : "Date inconnue";
 
         return `
-          <div class="welcome-card">
+          <div class="haccp-record">
             <strong>${escapeHTML(record.equip || record.label || "Contrôle")}</strong>
             <p><strong>${escapeHTML(record.value)} °C</strong></p>
             <p>${escapeHTML(date)}</p>
