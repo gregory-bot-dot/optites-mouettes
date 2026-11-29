@@ -110,8 +110,12 @@
     moduleHeading.textContent = module.title;
     moduleDescription.textContent = module.description;
 
-    moduleContent.textContent =
-      "Cet espace est prêt à être développé. Les fonctionnalités seront ajoutées progressivement.";
+    if (moduleKey === "haccp" && window.HACCP) {
+  window.HACCP.render(moduleContent, establishment);
+} else {
+  moduleContent.textContent =
+    "Cet espace est prêt à être développé. Les fonctionnalités seront ajoutées progressivement.";
+}
 
     hideAllScreens();
     moduleScreen.hidden = false;
