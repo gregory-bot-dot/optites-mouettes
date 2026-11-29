@@ -14,19 +14,35 @@
     { name: "Frigo plats témoins", min: 0, max: 3 }
   ];
 
+  let unsubscribeTemps = null;
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
+
   function render(container, establishment) {
+    if (unsubscribeTemps) {
+      unsubscribeTemps();
+      unsubscribeTemps = null;
+    }
+
     container.innerHTML = `
       <section class="welcome-card">
         <span class="welcome-icon">🌡️</span>
         <h2>Suivi des températures</h2>
-        <p>Établissement de ${establishment}</p>
+        <p>Établissement de ${escapeHTML(establishment)}</p>
       </section>
 
       <section class="welcome-card">
         <h2>Nouveau relevé</h2>
 
         <form id="haccp-temp-form">
-
           <label for="haccp-equipment">Équipement</label>
           <select id="haccp-equipment" required>
             ${equipment.map((item, index) => `
@@ -37,13 +53,9 @@
           </select>
 
           <label for="haccp-temperature">Température mesurée (°C)</label>
-          <input
-            id="haccp-temperature"
-            type="number"
-            step="0.1"
-            required
-            placeholder="Ex : 3.5"
-          >
+          <input id="haccp-temperature"
+            type="number" step="0.1" required
+            placeholder="Ex : 3.5">
 
           <div id="haccp-temp-status"></div>
 
@@ -51,22 +63,16 @@
             <label for="haccp-corrective">
               Action corrective obligatoire
             </label>
-            <textarea
-              id="haccp-corrective"
-              rows="3"
-              placeholder="Décrire l'action effectuée..."
-            ></textarea>
+            <textarea id="haccp-corrective" rows="3"
+              placeholder="Décrire l'action effectuée..."></textarea>
           </div>
 
           <label for="haccp-operator">Nom de l'opérateur</label>
-          <input
-            id="haccp-operator"
-            type="text"
-            required
-            placeholder="Nom et prénom"
-          >
+          <input id="haccp-operator" type="text"
+            required placeholder="Nom et prénom">
 
-          <button type="submit" class="primary-button">
+          <button type="submit" class="primary-button"
+            id="haccp-save-button">
             Enregistrer le relevé
           </button>
 
@@ -74,11 +80,12 @@
         </form>
       </section>
 
-      <button
-        type="button"
-        class="logout-button"
-        id="haccp-back"
-      >
+      <section class="welcome-card">
+        <h2>📋 Historique des relevés</h2>
+        <div id="haccp-temp-list">Chargement des relevés...</div>
+      </section>
+
+      <button type="button" class="logout-button" id="haccp-back">
         ← Retour au menu HACCP
       </button>
     `;
@@ -89,11 +96,13 @@
     const status = container.querySelector("#haccp-temp-status");
     const correctiveWrapper = container.querySelector("#haccp-corrective-wrapper");
     const corrective = container.querySelector("#haccp-corrective");
+    const operator = container.querySelector("#haccp-operator");
     const message = container.querySelector("#haccp-temp-message");
+    const saveButton = container.querySelector("#haccp-save-button");
+    const list = container.querySelector("#haccp-temp-list");
 
     function checkTemperature() {
       const item = equipment[Number(selector.value)];
-      const value = Number(temperature.value);
 
       if (temperature.value === "") {
         status.textContent = "";
@@ -102,6 +111,7 @@
         return;
       }
 
+      const value = Number(temperature.value);
       const normal = value >= item.min && value <= item.max;
 
       status.textContent = normal
@@ -109,7 +119,6 @@
         : "⚠️ Température hors norme";
 
       status.style.color = normal ? "green" : "red";
-
       correctiveWrapper.hidden = normal;
       corrective.required = !normal;
     }
@@ -117,38 +126,134 @@
     selector.addEventListener("change", checkTemperature);
     temperature.addEventListener("input", checkTemperature);
 
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
+    // HISTORIQUE FIREBASE
+    if (!window.db) {
+      list.textContent = "Connexion à Firebase indisponible.";
+    } else {
+      unsubscribeTemps = window.db
+        .collection("temps")
+        .where("establishment", "==", establishment)
+        .onSnapshot(snapshot => {
+          const records = [];
 
+          snapshot.forEach(doc => {
+            records.push({ id: doc.id, ...doc.data() });
+          });
+
+          records.sort((a, b) =>
+            new Date(b.ts).getTime() - new Date(a.ts).getTime()
+          );
+
+          if (!records.length) {
+            list.textContent = "Aucun relevé pour le moment.";
+            return;
+          }
+
+          list.innerHTML = records.map(record => {
+            const date = record.ts
+              ? new Date(record.ts).toLocaleString("fr-FR")
+              : "";
+
+            return `
+              <div class="welcome-card">
+                <strong>${escapeHTML(record.equip)}</strong>
+                <p>${escapeHTML(record.value)} °C</p>
+                <p>${escapeHTML(date)}</p>
+                <p>Opérateur : ${escapeHTML(record.operator)}</p>
+                <p>${record.outOfRange
+                  ? "⚠️ Hors norme"
+                  : "✅ Conforme"}</p>
+                ${record.action
+                  ? `<p>Action : ${escapeHTML(record.action)}</p>`
+                  : ""}
+              </div>
+            `;
+          }).join("");
+        }, error => {
+          console.error("Erreur historique HACCP :", error);
+          list.textContent = "Impossible de charger les relevés.";
+        });
+    }
+
+    // ENREGISTREMENT FIREBASE
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
       checkTemperature();
 
       if (!form.reportValidity()) return;
 
-      message.textContent =
-        "Formulaire prêt. La sauvegarde sera activée à la prochaine étape.";
+      if (!window.db) {
+        message.textContent = "Erreur : Firebase indisponible.";
+        return;
+      }
+
+      const item = equipment[Number(selector.value)];
+      const value = Number(temperature.value);
+      const outOfRange = value < item.min || value > item.max;
+
+      const record = {
+        establishment,
+        ts: new Date().toISOString(),
+        label: "Température quotidienne",
+        equip: item.name,
+        value,
+        operator: operator.value.trim(),
+        outOfRange,
+        action: corrective.value.trim() || null,
+        photo: null
+      };
+
+      saveButton.disabled = true;
+      saveButton.textContent = "Enregistrement...";
+
+      try {
+        await window.db.collection("temps").add(record);
+
+        message.textContent = "✅ Relevé enregistré avec succès.";
+
+        temperature.value = "";
+        corrective.value = "";
+        operator.value = "";
+        checkTemperature();
+
+      } catch (error) {
+        console.error("Erreur sauvegarde HACCP :", error);
+        message.textContent =
+          "❌ Erreur d'enregistrement : " + error.message;
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "Enregistrer le relevé";
+      }
     });
 
     container.querySelector("#haccp-back").addEventListener("click", () => {
-      window.HACCP.renderMenu(container, establishment);
+      renderMenu(container, establishment);
     });
   }
 
   function renderMenu(container, establishment) {
+    if (unsubscribeTemps) {
+      unsubscribeTemps();
+      unsubscribeTemps = null;
+    }
+
     container.innerHTML = `
       <section class="welcome-card">
         <span class="welcome-icon">🌡️</span>
         <h2>Suivi de l'hygiène alimentaire</h2>
-        <p>Établissement de ${establishment}</p>
+        <p>Établissement de ${escapeHTML(establishment)}</p>
       </section>
 
       <div class="dashboard-grid">
-        <button class="dashboard-card" type="button" id="haccp-temperatures">
+        <button class="dashboard-card" type="button"
+          id="haccp-temperatures">
           <span class="dashboard-icon">🌡️</span>
           <strong>Températures</strong>
           <span>Contrôles et relevés</span>
         </button>
 
-        <button class="dashboard-card" type="button" id="haccp-samples">
+        <button class="dashboard-card" type="button"
+          id="haccp-samples">
           <span class="dashboard-icon">🍽️</span>
           <strong>Plats témoins</strong>
           <span>Suivi et conservation</span>
@@ -156,9 +261,10 @@
       </div>
     `;
 
-    container.querySelector("#haccp-temperatures").addEventListener("click", () => {
-      render(container, establishment);
-    });
+    container.querySelector("#haccp-temperatures")
+      .addEventListener("click", () => {
+        render(container, establishment);
+      });
   }
 
   window.HACCP = {
