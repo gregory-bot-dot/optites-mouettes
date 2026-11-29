@@ -4,7 +4,7 @@
 // ========================================
 // O P'TITES MOUETTES
 // MODULE GESTION DES STOCKS
-// Historique des mouvements
+// Alertes et réapprovisionnement
 // ========================================
 
 (() => {
@@ -17,7 +17,6 @@
 
     try {
       products = JSON.parse(localStorage.getItem(storageKey) || "[]");
-
       products = products.map(product => ({
         ...product,
         movements: Array.isArray(product.movements)
@@ -49,6 +48,15 @@
       });
     }
 
+    function getAlerts() {
+      return products.filter(p => p.quantity <= p.minimum);
+    }
+
+    function getOrderQuantity(product) {
+      const target = Math.max(product.minimum * 2, product.minimum + 1);
+      return Math.max(0, target - product.quantity);
+    }
+
     function display() {
       const categories = [
         "Alimentation",
@@ -58,21 +66,44 @@
         "Autres"
       ];
 
+      const alerts = getAlerts();
       const total = products.length;
-      const low = products.filter(p => p.quantity <= p.minimum).length;
 
       container.innerHTML = `
         <section class="welcome-card">
           <h2>📦 Gestion des stocks</h2>
           <p>Suivi des produits et des quantités disponibles.</p>
+          <p><strong>Établissement : ${escapeHTML(establishment)}</strong></p>
         </section>
 
         <section class="welcome-card">
           <h3>Vue d'ensemble</h3>
           <p>Produits enregistrés : <strong>${total}</strong></p>
           <p>Alertes de stock faible :
-            <strong>${low}</strong>
+            <strong>${alerts.length}</strong>
           </p>
+        </section>
+
+        <section class="welcome-card">
+          <h3>⚠️ Réapprovisionnement</h3>
+
+          ${
+            alerts.length
+              ? alerts.map(p => `
+                <article style="border-bottom:1px solid #ddd;padding:12px 0;">
+                  <strong>${escapeHTML(p.name)}</strong>
+                  <p>Stock actuel : ${p.quantity} ${escapeHTML(p.unit)}</p>
+                  <p>Seuil minimum : ${p.minimum} ${escapeHTML(p.unit)}</p>
+                  <p>Quantité conseillée à commander :
+                    <strong>${getOrderQuantity(p)} ${escapeHTML(p.unit)}</strong>
+                  </p>
+                  <p>Fournisseur :
+                    ${escapeHTML(p.supplier || "À renseigner")}
+                  </p>
+                </article>
+              `).join("")
+              : "<p>✅ Aucun réapprovisionnement nécessaire.</p>"
+          }
         </section>
 
         <section class="welcome-card">
@@ -114,69 +145,76 @@
           <h3>Inventaire</h3>
 
           <div id="stock-list">
-            ${products.length ? products.map((p, index) => `
-              <article style="border-bottom:1px solid #ddd;padding:12px 0;">
-                <strong>${escapeHTML(p.name)}</strong>
-                <p>${escapeHTML(p.category)}</p>
+            ${
+              products.length
+                ? products.map((p, index) => `
+                  <article style="border-bottom:1px solid #ddd;padding:12px 0;">
+                    <strong>${escapeHTML(p.name)}</strong>
+                    <p>${escapeHTML(p.category)}</p>
 
-                <p>Disponible :
-                  <strong>${p.quantity} ${escapeHTML(p.unit)}</strong>
-                </p>
+                    <p>Disponible :
+                      <strong>${p.quantity} ${escapeHTML(p.unit)}</strong>
+                    </p>
 
-                <p>Stock minimum :
-                  ${p.minimum} ${escapeHTML(p.unit)}
-                </p>
+                    <p>Stock minimum :
+                      ${p.minimum} ${escapeHTML(p.unit)}
+                    </p>
 
-                <p>Fournisseur :
-                  ${escapeHTML(p.supplier || "Non renseigné")}
-                </p>
+                    <p>Fournisseur :
+                      ${escapeHTML(p.supplier || "Non renseigné")}
+                    </p>
 
-                <p>${p.quantity <= p.minimum
-                  ? "⚠️ Stock faible"
-                  : "✅ Stock suffisant"}
-                </p>
+                    <p>${p.quantity <= p.minimum
+                      ? "⚠️ Stock faible"
+                      : "✅ Stock suffisant"}
+                    </p>
 
-                <button type="button" data-entry="${index}">
-                  Entrée de stock
-                </button>
+                    <button type="button" data-entry="${index}">
+                      Entrée de stock
+                    </button>
 
-                <button type="button" data-exit="${index}">
-                  Sortie de stock
-                </button>
+                    <button type="button" data-exit="${index}">
+                      Sortie de stock
+                    </button>
 
-                <button type="button" data-history="${index}">
-                  Voir l'historique
-                </button>
+                    <button type="button" data-history="${index}">
+                      Voir l'historique
+                    </button>
 
-                <button type="button" data-delete="${index}">
-                  Supprimer
-                </button>
+                    <button type="button" data-delete="${index}">
+                      Supprimer
+                    </button>
 
-                <div id="history-${index}" hidden
-                  style="margin-top:12px;padding:10px;background:#f5f5f5;border-radius:8px;">
-                  <strong>Historique des mouvements</strong>
+                    <div id="history-${index}" hidden
+                      style="margin-top:12px;padding:10px;background:#f5f5f5;border-radius:8px;">
 
-                  ${
-                    p.movements.length
-                      ? [...p.movements].reverse().map(m => `
-                        <p style="border-bottom:1px solid #ddd;padding:8px 0;">
-                          ${m.type === "entry"
-                            ? "🟢 Entrée"
-                            : "🔴 Sortie"}
-                          : ${m.quantity} ${escapeHTML(p.unit)}
-                          <br>
-                          Stock après opération :
-                          <strong>${m.stockAfter ?? "Non renseigné"}
-                            ${escapeHTML(p.unit)}</strong>
-                          <br>
-                          <small>${formatDate(m.date)}</small>
-                        </p>
-                      `).join("")
-                      : "<p>Aucun mouvement enregistré.</p>"
-                  }
-                </div>
-              </article>
-            `).join("") : "<p>Aucun produit enregistré pour le moment.</p>"}
+                      <strong>Historique des mouvements</strong>
+
+                      ${
+                        p.movements.length
+                          ? [...p.movements].reverse().map(m => `
+                            <p style="border-bottom:1px solid #ddd;padding:8px 0;">
+                              ${m.type === "initial"
+                                ? "🔵 Stock initial"
+                                : m.type === "entry"
+                                  ? "🟢 Entrée"
+                                  : "🔴 Sortie"}
+                              : ${m.quantity} ${escapeHTML(p.unit)}
+                              <br>
+                              Stock après opération :
+                              <strong>${m.stockAfter ?? "Non renseigné"}
+                                ${escapeHTML(p.unit)}</strong>
+                              <br>
+                              <small>${formatDate(m.date)}</small>
+                            </p>
+                          `).join("")
+                          : "<p>Aucun mouvement enregistré.</p>"
+                      }
+                    </div>
+                  </article>
+                `).join("")
+                : "<p>Aucun produit enregistré pour le moment.</p>"
+            }
           </div>
         </section>
       `;
