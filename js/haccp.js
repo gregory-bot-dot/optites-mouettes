@@ -33,6 +33,41 @@
     return `${year}-${month}-${day}`;
   }
 
+  // LISTES DE SAISIE RAPIDE
+  function getSavedNames(establishment, category) {
+    try {
+      const key = `opm_haccp_${establishment}_${category}`;
+      const values = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(values) ? values : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function saveName(establishment, category, value) {
+    const name = value.trim();
+    if (!name) return;
+
+    const values = getSavedNames(establishment, category);
+
+    if (!values.some(item => item.toLowerCase() === name.toLowerCase())) {
+      values.push(name);
+      values.sort((a, b) => a.localeCompare(b, "fr"));
+
+      const key = `opm_haccp_${establishment}_${category}`;
+      localStorage.setItem(key, JSON.stringify(values));
+    }
+  }
+
+  function fillDatalist(container, id, values) {
+    const datalist = container.querySelector("#" + id);
+    if (!datalist) return;
+
+    datalist.innerHTML = values.map(value =>
+      `<option value="${escapeHTML(value)}"></option>`
+    ).join("");
+  }
+
   function render(container, establishment) {
     if (unsubscribeTemps) {
       unsubscribeTemps();
@@ -42,22 +77,21 @@
     container.innerHTML = `
       <section class="welcome-card">
         <span class="welcome-icon">🌡️</span>
-        <h2>Suivi des températures</h2>
+        <h2>Suivi de l'hygiène alimentaire</h2>
         <p>Établissement de ${escapeHTML(establishment)}</p>
       </section>
 
       <div class="haccp-tabs">
         <button type="button" class="haccp-tab active"
-          data-tab="form">
-          ＋ Nouveau relevé
-        </button>
+          data-tab="daily">🌡️ Températures</button>
         <button type="button" class="haccp-tab"
-          data-tab="history">
-          ☷ Historique
-        </button>
+          data-tab="delivery">🚚 Livraisons</button>
+        <button type="button" class="haccp-tab"
+          data-tab="history">☷ Historique</button>
       </div>
 
-      <section class="haccp-panel" id="haccp-form-panel">
+      <!-- TEMPÉRATURES QUOTIDIENNES -->
+      <section class="haccp-panel" id="haccp-daily-panel">
         <section class="welcome-card">
           <h2>Nouveau relevé</h2>
 
@@ -72,48 +106,100 @@
             </select>
 
             <label for="haccp-temperature">Température mesurée (°C)</label>
-            <input id="haccp-temperature"
-              type="number" step="0.1" required
-              placeholder="Ex : 3.5">
+            <input id="haccp-temperature" type="number"
+              step="0.1" required placeholder="Ex : 3.5">
 
             <div id="haccp-temp-status"></div>
 
             <div id="haccp-corrective-wrapper" hidden>
-              <label for="haccp-corrective">
-                Action corrective obligatoire
-              </label>
+              <label for="haccp-corrective">Action corrective obligatoire</label>
               <textarea id="haccp-corrective" rows="3"
                 placeholder="Décrire l'action effectuée..."></textarea>
             </div>
 
             <label for="haccp-operator">Nom de l'opérateur</label>
-            <input id="haccp-operator" type="text"
-              required placeholder="Nom et prénom">
+            <input id="haccp-operator" required
+              placeholder="Nom et prénom">
 
             <button type="submit" class="primary-button"
-              id="haccp-save-button">
-              Enregistrer le relevé
-            </button>
+              id="haccp-save-button">Enregistrer le relevé</button>
 
             <p id="haccp-temp-message"></p>
           </form>
         </section>
       </section>
 
+      <!-- RÉCEPTION DES LIVRAISONS -->
+      <section class="haccp-panel" id="haccp-delivery-panel" hidden>
+        <section class="welcome-card">
+          <h2>🚚 Contrôle d'une livraison</h2>
+
+          <form id="haccp-delivery-form">
+
+            <label for="haccp-supplier">Fournisseur</label>
+            <input id="haccp-supplier" list="haccp-suppliers"
+              required placeholder="Choisir ou ajouter un fournisseur">
+            <datalist id="haccp-suppliers"></datalist>
+
+            <label for="haccp-product">Produit / ingrédient</label>
+            <input id="haccp-product" list="haccp-products"
+              required placeholder="Choisir ou ajouter un produit">
+            <datalist id="haccp-products"></datalist>
+
+            <label for="haccp-product-type">Type de produit</label>
+            <select id="haccp-product-type" required>
+              <option value="fresh">Produit frais (maximum 4 °C)</option>
+              <option value="frozen">Produit surgelé (maximum -18 °C)</option>
+            </select>
+
+            <label for="haccp-delivery-temperature">
+              Température à réception (°C)
+            </label>
+            <input id="haccp-delivery-temperature"
+              type="number" step="0.1" required placeholder="Ex : 3.2">
+
+            <div id="haccp-delivery-status"></div>
+
+            <label for="haccp-lot">Numéro de lot (facultatif)</label>
+            <input id="haccp-lot" placeholder="Numéro de lot">
+
+            <label for="haccp-dlc">DLC / DDM</label>
+            <input id="haccp-dlc" type="date">
+
+            <div id="haccp-delivery-corrective-wrapper" hidden>
+              <label for="haccp-delivery-corrective">
+                Action corrective obligatoire
+              </label>
+              <textarea id="haccp-delivery-corrective" rows="3"
+                placeholder="Décrire le refus, la réserve ou l'action effectuée..."></textarea>
+            </div>
+
+            <label for="haccp-delivery-operator">Nom de l'opérateur</label>
+            <input id="haccp-delivery-operator" required
+              placeholder="Nom et prénom">
+
+            <button type="submit" class="primary-button"
+              id="haccp-delivery-save">
+              Enregistrer la livraison
+            </button>
+
+            <p id="haccp-delivery-message"></p>
+          </form>
+        </section>
+      </section>
+
+      <!-- HISTORIQUE -->
       <section class="haccp-panel" id="haccp-history-panel" hidden>
         <section class="welcome-card">
-          <h2>📋 Historique des relevés</h2>
+          <h2>📋 Historique des contrôles</h2>
 
           <div class="haccp-filters">
-            <button type="button" data-filter="today" class="primary-button">
-              Aujourd'hui
-            </button>
-            <button type="button" data-filter="week" class="logout-button">
-              7 jours
-            </button>
-            <button type="button" data-filter="all" class="logout-button">
-              Tout
-            </button>
+            <button type="button" data-filter="today"
+              class="primary-button">Aujourd'hui</button>
+            <button type="button" data-filter="week"
+              class="logout-button">7 jours</button>
+            <button type="button" data-filter="all"
+              class="logout-button">Tout</button>
           </div>
 
           <div id="haccp-temp-list">Chargement des relevés...</div>
@@ -125,25 +211,19 @@
       </button>
     `;
 
-    const form = container.querySelector("#haccp-temp-form");
-    const selector = container.querySelector("#haccp-equipment");
-    const temperature = container.querySelector("#haccp-temperature");
-    const status = container.querySelector("#haccp-temp-status");
-    const correctiveWrapper = container.querySelector("#haccp-corrective-wrapper");
-    const corrective = container.querySelector("#haccp-corrective");
-    const operator = container.querySelector("#haccp-operator");
-    const message = container.querySelector("#haccp-temp-message");
-    const saveButton = container.querySelector("#haccp-save-button");
-    const list = container.querySelector("#haccp-temp-list");
-    const filterButtons = container.querySelectorAll("[data-filter]");
+    const $ = id => container.querySelector("#" + id);
+
     const tabButtons = container.querySelectorAll("[data-tab]");
-    const formPanel = container.querySelector("#haccp-form-panel");
-    const historyPanel = container.querySelector("#haccp-history-panel");
+    const panels = {
+      daily: $("haccp-daily-panel"),
+      delivery: $("haccp-delivery-panel"),
+      history: $("haccp-history-panel")
+    };
 
     let allRecords = [];
     let activeFilter = "today";
 
-    // NAVIGATION ENTRE LES ONGLETS
+    // NAVIGATION ENTRE LES TROIS ONGLETS
     tabButtons.forEach(button => {
       button.addEventListener("click", () => {
         const tab = button.dataset.tab;
@@ -152,12 +232,19 @@
           item.classList.toggle("active", item === button);
         });
 
-        formPanel.hidden = tab !== "form";
-        historyPanel.hidden = tab !== "history";
+        Object.entries(panels).forEach(([key, panel]) => {
+          panel.hidden = key !== tab;
+        });
       });
     });
 
-    // CONTRÔLE DES TEMPÉRATURES
+    // CONTRÔLES DE TEMPÉRATURE QUOTIDIENS
+    const selector = $("haccp-equipment");
+    const temperature = $("haccp-temperature");
+    const status = $("haccp-temp-status");
+    const corrective = $("haccp-corrective");
+    const correctiveWrapper = $("haccp-corrective-wrapper");
+
     function checkTemperature() {
       const item = equipment[Number(selector.value)];
 
@@ -183,7 +270,49 @@
     selector.addEventListener("change", checkTemperature);
     temperature.addEventListener("input", checkTemperature);
 
-    // AFFICHAGE DE L'HISTORIQUE
+    // CONTRÔLE DES LIVRAISONS
+    const productType = $("haccp-product-type");
+    const deliveryTemperature = $("haccp-delivery-temperature");
+    const deliveryStatus = $("haccp-delivery-status");
+    const deliveryCorrective = $("haccp-delivery-corrective");
+    const deliveryCorrectiveWrapper =
+      $("haccp-delivery-corrective-wrapper");
+
+    function checkDeliveryTemperature() {
+      if (deliveryTemperature.value === "") {
+        deliveryStatus.textContent = "";
+        deliveryCorrectiveWrapper.hidden = true;
+        deliveryCorrective.required = false;
+        return;
+      }
+
+      const value = Number(deliveryTemperature.value);
+      const limit = productType.value === "fresh" ? 4 : -18;
+      const normal = value <= limit;
+
+      deliveryStatus.textContent = normal
+        ? "✅ Température conforme"
+        : "⚠️ Température hors norme";
+
+      deliveryStatus.style.color = normal ? "green" : "red";
+      deliveryCorrectiveWrapper.hidden = normal;
+      deliveryCorrective.required = !normal;
+    }
+
+    productType.addEventListener("change", checkDeliveryTemperature);
+    deliveryTemperature.addEventListener("input", checkDeliveryTemperature);
+
+    // CHARGEMENT DES LISTES DE SAISIE RAPIDE
+    fillDatalist(container, "haccp-suppliers",
+      getSavedNames(establishment, "suppliers"));
+
+    fillDatalist(container, "haccp-products",
+      getSavedNames(establishment, "products"));
+
+    // HISTORIQUE ET FILTRES
+    const list = $("haccp-temp-list");
+    const filterButtons = container.querySelectorAll("[data-filter]");
+
     function displayRecords() {
       const now = new Date();
       const todayKey = localDateKey(now);
@@ -197,28 +326,29 @@
       const filtered = allRecords.filter(record => {
         if (!record.ts) return activeFilter === "all";
 
-        const recordDate = new Date(record.ts);
-
-        if (Number.isNaN(recordDate.getTime())) return false;
+        const date = new Date(record.ts);
+        if (Number.isNaN(date.getTime())) return false;
 
         if (activeFilter === "today") {
-          return localDateKey(recordDate) === todayKey;
+          return localDateKey(date) === todayKey;
         }
 
         if (activeFilter === "week") {
-          return recordDate >= weekStart && recordDate <= now;
+          return date >= weekStart && date <= now;
         }
 
         return true;
       });
 
       filterButtons.forEach(button => {
-        const active = button.dataset.filter === activeFilter;
-        button.className = active ? "primary-button" : "logout-button";
+        button.className =
+          button.dataset.filter === activeFilter
+            ? "primary-button"
+            : "logout-button";
       });
 
       if (!filtered.length) {
-        list.textContent = "Aucun relevé pour cette période.";
+        list.textContent = "Aucun contrôle pour cette période.";
         return;
       }
 
@@ -227,18 +357,31 @@
           ? new Date(record.ts).toLocaleString("fr-FR")
           : "Date inconnue";
 
+        if (record.type === "delivery") {
+          return `
+            <div class="haccp-record">
+              <strong>🚚 Livraison — ${escapeHTML(record.product)}</strong>
+              <p>Fournisseur : ${escapeHTML(record.supplier)}</p>
+              <p>Type : ${record.productType === "fresh" ? "Frais" : "Surgelé"}</p>
+              <p><strong>${escapeHTML(record.value)} °C</strong></p>
+              <p>${escapeHTML(date)}</p>
+              ${record.lot ? `<p>Lot : ${escapeHTML(record.lot)}</p>` : ""}
+              ${record.dlc ? `<p>DLC / DDM : ${escapeHTML(record.dlc)}</p>` : ""}
+              <p>Opérateur : ${escapeHTML(record.operator)}</p>
+              <p>${record.outOfRange ? "⚠️ Hors norme" : "✅ Conforme"}</p>
+              ${record.action ? `<p>Action : ${escapeHTML(record.action)}</p>` : ""}
+            </div>
+          `;
+        }
+
         return `
           <div class="haccp-record">
-            <strong>${escapeHTML(record.equip || record.label || "Contrôle")}</strong>
+            <strong>🌡️ ${escapeHTML(record.equip || record.label || "Contrôle")}</strong>
             <p><strong>${escapeHTML(record.value)} °C</strong></p>
             <p>${escapeHTML(date)}</p>
             <p>Opérateur : ${escapeHTML(record.operator)}</p>
-            <p>${record.outOfRange
-              ? "⚠️ Hors norme"
-              : "✅ Conforme"}</p>
-            ${record.action
-              ? `<p>Action : ${escapeHTML(record.action)}</p>`
-              : ""}
+            <p>${record.outOfRange ? "⚠️ Hors norme" : "✅ Conforme"}</p>
+            ${record.action ? `<p>Action : ${escapeHTML(record.action)}</p>` : ""}
           </div>
         `;
       }).join("");
@@ -251,12 +394,11 @@
       });
     });
 
-    // HISTORIQUE FIREBASE
+    // ÉCOUTE FIREBASE
     if (!window.db) {
       list.textContent = "Connexion à Firebase indisponible.";
     } else {
-      unsubscribeTemps = window.db
-        .collection("temps")
+      unsubscribeTemps = window.db.collection("temps")
         .where("establishment", "==", establishment)
         .onSnapshot(snapshot => {
           allRecords = [];
@@ -276,15 +418,16 @@
         });
     }
 
-    // ENREGISTREMENT FIREBASE
-    form.addEventListener("submit", async event => {
+    // ENREGISTREMENT TEMPÉRATURE QUOTIDIENNE
+    $("haccp-temp-form").addEventListener("submit", async event => {
       event.preventDefault();
       checkTemperature();
 
-      if (!form.reportValidity()) return;
+      if (!event.target.reportValidity()) return;
 
       if (!window.db) {
-        message.textContent = "Erreur : Firebase indisponible.";
+        $("haccp-temp-message").textContent =
+          "Erreur : Firebase indisponible.";
         return;
       }
 
@@ -294,40 +437,111 @@
 
       const record = {
         establishment,
+        type: "daily",
         ts: new Date().toISOString(),
         label: "Température quotidienne",
         equip: item.name,
         value,
-        operator: operator.value.trim(),
+        operator: $("haccp-operator").value.trim(),
         outOfRange,
         action: corrective.value.trim() || null,
         photo: null
       };
 
-      saveButton.disabled = true;
-      saveButton.textContent = "Enregistrement...";
+      const button = $("haccp-save-button");
+      button.disabled = true;
+      button.textContent = "Enregistrement...";
 
       try {
         await window.db.collection("temps").add(record);
 
-        message.textContent = "✅ Relevé enregistré avec succès.";
+        $("haccp-temp-message").textContent =
+          "✅ Relevé enregistré avec succès.";
 
         temperature.value = "";
         corrective.value = "";
-        operator.value = "";
+        $("haccp-operator").value = "";
         checkTemperature();
 
       } catch (error) {
         console.error("Erreur sauvegarde HACCP :", error);
-        message.textContent =
+        $("haccp-temp-message").textContent =
           "❌ Erreur d'enregistrement : " + error.message;
       } finally {
-        saveButton.disabled = false;
-        saveButton.textContent = "Enregistrer le relevé";
+        button.disabled = false;
+        button.textContent = "Enregistrer le relevé";
       }
     });
 
-    container.querySelector("#haccp-back").addEventListener("click", () => {
+    // ENREGISTREMENT D'UNE LIVRAISON
+    $("haccp-delivery-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      checkDeliveryTemperature();
+
+      if (!event.target.reportValidity()) return;
+
+      if (!window.db) {
+        $("haccp-delivery-message").textContent =
+          "Erreur : Firebase indisponible.";
+        return;
+      }
+
+      const supplier = $("haccp-supplier").value.trim();
+      const product = $("haccp-product").value.trim();
+      const value = Number(deliveryTemperature.value);
+      const limit = productType.value === "fresh" ? 4 : -18;
+      const outOfRange = value > limit;
+
+      const record = {
+        establishment,
+        type: "delivery",
+        ts: new Date().toISOString(),
+        label: "Réception livraison",
+        supplier,
+        product,
+        productType: productType.value,
+        value,
+        operator: $("haccp-delivery-operator").value.trim(),
+        lot: $("haccp-lot").value.trim() || null,
+        dlc: $("haccp-dlc").value || null,
+        outOfRange,
+        action: deliveryCorrective.value.trim() || null
+      };
+
+      const button = $("haccp-delivery-save");
+      button.disabled = true;
+      button.textContent = "Enregistrement...";
+
+      try {
+        await window.db.collection("temps").add(record);
+
+        // Mémorisation locale des choix déjà utilisés
+        saveName(establishment, "suppliers", supplier);
+        saveName(establishment, "products", product);
+
+        fillDatalist(container, "haccp-suppliers",
+          getSavedNames(establishment, "suppliers"));
+
+        fillDatalist(container, "haccp-products",
+          getSavedNames(establishment, "products"));
+
+        $("haccp-delivery-message").textContent =
+          "✅ Livraison enregistrée avec succès.";
+
+        $("haccp-delivery-form").reset();
+        checkDeliveryTemperature();
+
+      } catch (error) {
+        console.error("Erreur sauvegarde livraison :", error);
+        $("haccp-delivery-message").textContent =
+          "❌ Erreur d'enregistrement : " + error.message;
+      } finally {
+        button.disabled = false;
+        button.textContent = "Enregistrer la livraison";
+      }
+    });
+
+    $("haccp-back").addEventListener("click", () => {
       renderMenu(container, establishment);
     });
   }
@@ -349,8 +563,8 @@
         <button class="dashboard-card" type="button"
           id="haccp-temperatures">
           <span class="dashboard-icon">🌡️</span>
-          <strong>Températures</strong>
-          <span>Contrôles et relevés</span>
+          <strong>Températures & livraisons</strong>
+          <span>Contrôles et réceptions</span>
         </button>
 
         <button class="dashboard-card" type="button"
