@@ -118,6 +118,10 @@
 
   window.STOCKS.render(moduleContent, establishment);
 
+} else if (moduleKey === "pharmacie" && window.PHARMACIE) {
+
+  window.PHARMACIE.render(moduleContent, establishment);
+
 } else {
 
   moduleContent.textContent =
