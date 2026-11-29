@@ -82,8 +82,7 @@
       };
 
       loginError.textContent =
-        messages[error.code] ||
-        "Connexion impossible. Vérifie tes identifiants et réessaie.";
+  "Erreur Firebase : " + error.code;
 
       loginError.hidden = false;
 
