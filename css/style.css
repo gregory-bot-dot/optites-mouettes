@@ -475,3 +475,84 @@ footer span {
     padding: 32px;
   }
 }
+
+/* ========================================
+   HACCP — ONGLETS ET PRÉSENTATION
+======================================== */
+
+.haccp-tabs {
+  display: flex;
+  gap: 10px;
+  padding: 6px;
+  margin: 18px 0;
+  background: #f3f1ef;
+  border-radius: 30px;
+}
+
+.haccp-tab {
+  flex: 1;
+  border: none;
+  border-radius: 24px;
+  padding: 13px 10px;
+  background: transparent;
+  color: #77716e;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.haccp-tab.active {
+  background: #ffffff;
+  color: #d66f65;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+}
+
+.haccp-panel {
+  animation: haccpFade 0.2s ease;
+}
+
+.haccp-panel[hidden] {
+  display: none;
+}
+
+.haccp-panel h2 {
+  margin-top: 8px;
+}
+
+.haccp-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 15px 0;
+}
+
+.haccp-filters button {
+  flex: 1;
+  min-width: 85px;
+  border-radius: 22px;
+  padding: 10px 12px;
+}
+
+.haccp-record {
+  padding: 15px;
+  margin: 12px 0;
+  border-radius: 18px;
+  background: #faf8f6;
+  border: 1px solid #eee9e5;
+}
+
+.haccp-record strong {
+  color: #45413f;
+}
+
+@keyframes haccpFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
