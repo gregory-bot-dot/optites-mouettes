@@ -8,108 +8,260 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="O P'tites Mouettes">
-
   <title>O P'tites Mouettes</title>
-
   <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    [hidden] { display: none !important; }
+
+    .auth-main {
+      max-width: 760px;
+      min-height: calc(100vh - 90px);
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-panel {
+      width: 100%;
+      max-width: 430px;
+      padding: 30px 24px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      box-shadow: 0 12px 35px #28515b12;
+      text-align: center;
+    }
+
+    .login-brand {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 17px;
+      display: block;
+    }
+
+    .login-panel h1 {
+      margin: 0;
+      font-size: 29px;
+      font-weight: 900;
+    }
+
+    .login-intro {
+      margin: 10px 0 25px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    #login-form {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      gap: 9px;
+    }
+
+    #login-form label {
+      margin-top: 7px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    #login-form input {
+      width: 100%;
+      min-height: 51px;
+      padding: 0 15px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fbfdfd;
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+    }
+
+    #login-form input:focus {
+      border-color: var(--coral);
+      outline: 2px solid #ef7c7120;
+    }
+
+    .login-button {
+      min-height: 52px;
+      margin-top: 15px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--coral);
+      color: white;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .login-button:disabled {
+      opacity: .65;
+    }
+
+    .login-error {
+      margin: 16px 0 0;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: #fff0ee;
+      color: #b64238;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .login-security {
+      margin: 20px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .logout-button {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+    }
+  </style>
 </head>
 
 <body>
 
-  <header class="app-header">
-    <img class="brand-logo"
-      src="https://raw.githubusercontent.com/gregory-bot-dot/Test-haccp/main/logo.jpg"
-      alt="Logo O P'tites Mouettes">
+  <main class="auth-main">
 
-    <div>
+    <!-- CONNEXION -->
+    <section id="login-screen" class="login-panel">
+
+      <img class="brand-logo login-brand"
+        src="https://raw.githubusercontent.com/gregory-bot-dot/Test-haccp/main/logo.jpg"
+        alt="Logo O P'tites Mouettes">
+
       <p class="eyebrow">Bienvenue dans</p>
       <h1>O P'tites Mouettes</h1>
-      <p class="subtitle">L'espace de gestion de vos crèches</p>
-    </div>
-  </header>
 
-  <main>
-
-    <section class="welcome-card">
-      <span class="welcome-icon">🌊</span>
-      <h2>Une nouvelle application prend son envol</h2>
-
-      <p>
-        Nous reconstruisons votre outil progressivement,
-        en conservant les fonctionnalités utiles de l'ancienne version.
+      <p class="login-intro">
+        Veuillez vous identifier pour accéder à votre espace de travail.
       </p>
 
-      <div class="status">
-        <span class="status-dot"></span>
-        Nouvelle base installée
-      </div>
+      <form id="login-form">
+
+        <label for="loginEmail">Adresse e-mail</label>
+        <input
+          id="loginEmail"
+          name="email"
+          type="email"
+          placeholder="nom@exemple.fr"
+          autocomplete="username"
+          autocapitalize="none"
+          required>
+
+        <label for="loginPassword">Mot de passe</label>
+        <input
+          id="loginPassword"
+          name="password"
+          type="password"
+          placeholder="Votre mot de passe"
+          autocomplete="current-password"
+          required>
+
+        <button id="login-button" class="login-button" type="submit">
+          Se connecter
+        </button>
+
+      </form>
+
+      <p id="login-error" class="login-error" role="alert" hidden></p>
+
+      <p class="login-security">🔒 Connexion sécurisée</p>
+
     </section>
 
-    <section class="section-heading">
-      <div>
-        <p class="eyebrow">NOS ESPACES</p>
-        <h2>Choisir une crèche</h2>
+    <!-- CHOIX DE L'ÉTABLISSEMENT -->
+    <section id="establishment-screen" hidden>
+
+      <header class="app-header">
+
+        <img class="brand-logo"
+          src="https://raw.githubusercontent.com/gregory-bot-dot/Test-haccp/main/logo.jpg"
+          alt="Logo O P'tites Mouettes">
+
+        <div>
+          <p class="eyebrow">Bienvenue dans</p>
+          <h1>O P'tites Mouettes</h1>
+          <p class="subtitle">L'espace de gestion de vos crèches</p>
+        </div>
+
+      </header>
+
+      <section class="welcome-card">
+        <span class="welcome-icon">🌊</span>
+        <h2>Ravi de vous retrouver !</h2>
+        <p>Votre connexion est établie. Choisissez votre établissement.</p>
+
+        <div class="status">
+          <span class="status-dot"></span>
+          Connexion sécurisée
+        </div>
+      </section>
+
+      <section class="section-heading">
+        <div>
+          <p class="eyebrow">NOS ESPACES</p>
+          <h2>Choisir une crèche</h2>
+        </div>
+      </section>
+
+      <div class="establishment-grid">
+
+        <button class="establishment-card"
+          data-establishment="Douarnenez"
+          aria-pressed="false">
+          <span class="place-icon">🌊</span>
+          <strong>Douarnenez</strong>
+          <small>Espace de gestion</small>
+          <span class="card-arrow">→</span>
+        </button>
+
+        <button class="establishment-card"
+          data-establishment="Concarneau"
+          aria-pressed="false">
+          <span class="place-icon">⛵</span>
+          <strong>Concarneau</strong>
+          <small>Espace de gestion</small>
+          <span class="card-arrow">→</span>
+        </button>
+
       </div>
-    </section>
 
-    <div class="establishment-grid">
+      <p id="selection-message" class="selection-message" aria-live="polite">
+        Sélectionne un établissement pour commencer.
+      </p>
 
-      <button class="establishment-card"
-        data-establishment="Douarnenez"
-        aria-pressed="false">
-
-        <span class="place-icon">🌊</span>
-        <strong>Douarnenez</strong>
-        <small>Espace de gestion</small>
-        <span class="card-arrow">→</span>
+      <button id="logout-button" class="logout-button" type="button">
+        Se déconnecter
       </button>
 
-      <button class="establishment-card"
-        data-establishment="Concarneau"
-        aria-pressed="false">
-
-        <span class="place-icon">⛵</span>
-        <strong>Concarneau</strong>
-        <small>Espace de gestion</small>
-        <span class="card-arrow">→</span>
-      </button>
-
-    </div>
-
-    <p id="selection-message"
-      class="selection-message"
-      aria-live="polite">
-      Sélectionne un établissement pour commencer.
-    </p>
-
-    <section class="coming-soon">
-      <span>🧩</span>
-
-      <div>
-        <strong>Reconstruction en cours</strong>
-
-        <p>
-          Connexion sécurisée, tableau de bord, HACCP,
-          stocks, pharmacie et activités seront réintégrés par étapes.
-        </p>
-      </div>
     </section>
 
   </main>
 
   <footer>
-    O P'tites Mouettes <span>•</span> Version en reconstruction
+    O P'tites Mouettes <span>•</span> Votre espace professionnel
   </footer>
 
-  <!-- Firebase 10.8.0 -->
+  <!-- Firebase -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-  <!-- Configuration Firebase -->
   <script src="js/firebase.js"></script>
-
-  <!-- Application -->
   <script src="js/app.js"></script>
 
 </body>
