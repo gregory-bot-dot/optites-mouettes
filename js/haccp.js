@@ -26,6 +26,13 @@
     })[char]);
   }
 
+  function localDateKey(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
   function render(container, establishment) {
     if (unsubscribeTemps) {
       unsubscribeTemps();
@@ -82,6 +89,19 @@
 
       <section class="welcome-card">
         <h2>📋 Historique des relevés</h2>
+
+        <div class="haccp-filters">
+          <button type="button" data-filter="today" class="primary-button">
+            Aujourd'hui
+          </button>
+          <button type="button" data-filter="week" class="logout-button">
+            7 jours
+          </button>
+          <button type="button" data-filter="all" class="logout-button">
+            Tout
+          </button>
+        </div>
+
         <div id="haccp-temp-list">Chargement des relevés...</div>
       </section>
 
@@ -100,6 +120,10 @@
     const message = container.querySelector("#haccp-temp-message");
     const saveButton = container.querySelector("#haccp-save-button");
     const list = container.querySelector("#haccp-temp-list");
+    const filterButtons = container.querySelectorAll("[data-filter]");
+
+    let allRecords = [];
+    let activeFilter = "today";
 
     function checkTemperature() {
       const item = equipment[Number(selector.value)];
@@ -126,6 +150,76 @@
     selector.addEventListener("change", checkTemperature);
     temperature.addEventListener("input", checkTemperature);
 
+    function displayRecords() {
+      const now = new Date();
+      const todayKey = localDateKey(now);
+
+      const weekStart = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() - 6
+      );
+
+      const filtered = allRecords.filter(record => {
+        if (!record.ts) return activeFilter === "all";
+
+        const recordDate = new Date(record.ts);
+
+        if (Number.isNaN(recordDate.getTime())) return false;
+
+        if (activeFilter === "today") {
+          return localDateKey(recordDate) === todayKey;
+        }
+
+        if (activeFilter === "week") {
+          return recordDate >= weekStart && recordDate <= now;
+        }
+
+        return true;
+      });
+
+      filterButtons.forEach(button => {
+        const active = button.dataset.filter === activeFilter;
+
+        button.className = active
+          ? "primary-button"
+          : "logout-button";
+      });
+
+      if (!filtered.length) {
+        list.textContent = "Aucun relevé pour cette période.";
+        return;
+      }
+
+      list.innerHTML = filtered.map(record => {
+        const date = record.ts
+          ? new Date(record.ts).toLocaleString("fr-FR")
+          : "Date inconnue";
+
+        return `
+          <div class="welcome-card">
+            <strong>${escapeHTML(record.equip || record.label || "Contrôle")}</strong>
+            <p><strong>${escapeHTML(record.value)} °C</strong></p>
+            <p>${escapeHTML(date)}</p>
+            <p>Opérateur : ${escapeHTML(record.operator)}</p>
+            <p>${record.outOfRange
+              ? "⚠️ Hors norme"
+              : "✅ Conforme"}</p>
+            ${record.action
+              ? `<p>Action : ${escapeHTML(record.action)}</p>`
+              : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    filterButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        activeFilter = button.dataset.filter;
+        displayRecords();
+      });
+    });
+
     // HISTORIQUE FIREBASE
     if (!window.db) {
       list.textContent = "Connexion à Firebase indisponible.";
@@ -134,41 +228,17 @@
         .collection("temps")
         .where("establishment", "==", establishment)
         .onSnapshot(snapshot => {
-          const records = [];
+          allRecords = [];
 
           snapshot.forEach(doc => {
-            records.push({ id: doc.id, ...doc.data() });
+            allRecords.push({ id: doc.id, ...doc.data() });
           });
 
-          records.sort((a, b) =>
+          allRecords.sort((a, b) =>
             new Date(b.ts).getTime() - new Date(a.ts).getTime()
           );
 
-          if (!records.length) {
-            list.textContent = "Aucun relevé pour le moment.";
-            return;
-          }
-
-          list.innerHTML = records.map(record => {
-            const date = record.ts
-              ? new Date(record.ts).toLocaleString("fr-FR")
-              : "";
-
-            return `
-              <div class="welcome-card">
-                <strong>${escapeHTML(record.equip)}</strong>
-                <p>${escapeHTML(record.value)} °C</p>
-                <p>${escapeHTML(date)}</p>
-                <p>Opérateur : ${escapeHTML(record.operator)}</p>
-                <p>${record.outOfRange
-                  ? "⚠️ Hors norme"
-                  : "✅ Conforme"}</p>
-                ${record.action
-                  ? `<p>Action : ${escapeHTML(record.action)}</p>`
-                  : ""}
-              </div>
-            `;
-          }).join("");
+          displayRecords();
         }, error => {
           console.error("Erreur historique HACCP :", error);
           list.textContent = "Impossible de charger les relevés.";
