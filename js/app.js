@@ -7,6 +7,7 @@
   const loginScreen = document.getElementById("login-screen");
   const establishmentScreen = document.getElementById("establishment-screen");
   const dashboardScreen = document.getElementById("dashboard-screen");
+  const moduleScreen = document.getElementById("module-screen");
 
   const loginForm = document.getElementById("login-form");
   const loginButton = document.getElementById("login-button");
@@ -15,11 +16,52 @@
   const selectionMessage = document.getElementById("selection-message");
   const dashboardEstablishment = document.getElementById("dashboard-establishment");
 
+  const moduleTitle = document.getElementById("module-title");
+  const moduleEstablishment = document.getElementById("module-establishment");
+  const moduleIcon = document.getElementById("module-icon");
+  const moduleHeading = document.getElementById("module-heading");
+  const moduleDescription = document.getElementById("module-description");
+  const moduleContent = document.getElementById("module-content");
+
   const cards = document.querySelectorAll("[data-establishment]");
   const logoutButton = document.getElementById("logout-button");
   const backButton = document.getElementById("back-establishments");
+  const backDashboardButton = document.getElementById("back-dashboard");
 
   const STORAGE_KEY = "creche_establishment";
+
+  const modules = {
+    haccp: {
+      title: "Hygiène & HACCP",
+      icon: "🌡️",
+      description: "Températures, plats témoins et contrôles."
+    },
+    stocks: {
+      title: "Gestion des stocks",
+      icon: "📦",
+      description: "Alimentation, couches et fournitures."
+    },
+    soins: {
+      title: "Soins & pharmacie",
+      icon: "🩺",
+      description: "Suivi des soins et des produits."
+    },
+    nettoyage: {
+      title: "Nettoyage",
+      icon: "🧽",
+      description: "Entretien et suivi des tâches."
+    },
+    equipe: {
+      title: "Équipe",
+      icon: "👥",
+      description: "Organisation et informations."
+    },
+    rapports: {
+      title: "Rapports",
+      icon: "📊",
+      description: "Documents et historiques."
+    }
+  };
 
   if (!auth) {
     loginError.textContent = "Le service de connexion n'a pas pu démarrer.";
@@ -27,25 +69,52 @@
     return;
   }
 
-  function showLogin() {
-    loginScreen.hidden = false;
+  function hideAllScreens() {
+    loginScreen.hidden = true;
     establishmentScreen.hidden = true;
     dashboardScreen.hidden = true;
+    moduleScreen.hidden = true;
+  }
+
+  function showLogin() {
+    hideAllScreens();
+    loginScreen.hidden = false;
   }
 
   function showEstablishments() {
-    loginScreen.hidden = true;
+    hideAllScreens();
     establishmentScreen.hidden = false;
-    dashboardScreen.hidden = true;
   }
 
   function showDashboard(establishment) {
-    loginScreen.hidden = true;
-    establishmentScreen.hidden = true;
+    hideAllScreens();
     dashboardScreen.hidden = false;
 
     dashboardEstablishment.textContent =
       "Établissement de " + establishment;
+  }
+
+  function showModule(moduleKey) {
+    const module = modules[moduleKey];
+    const establishment = localStorage.getItem(STORAGE_KEY);
+
+    if (!module || !establishment) {
+      return;
+    }
+
+    moduleTitle.textContent = module.title;
+    moduleEstablishment.textContent =
+      "Établissement de " + establishment;
+
+    moduleIcon.textContent = module.icon;
+    moduleHeading.textContent = module.title;
+    moduleDescription.textContent = module.description;
+
+    moduleContent.textContent =
+      "Cet espace est prêt à être développé. Les fonctionnalités seront ajoutées progressivement.";
+
+    hideAllScreens();
+    moduleScreen.hidden = false;
   }
 
   function selectEstablishment(establishment) {
@@ -118,6 +187,18 @@
     });
   }
 
+  if (backDashboardButton) {
+    backDashboardButton.addEventListener("click", () => {
+      const establishment = localStorage.getItem(STORAGE_KEY);
+
+      if (establishment) {
+        showDashboard(establishment);
+      } else {
+        showEstablishments();
+      }
+    });
+  }
+
   if (logoutButton) {
     logoutButton.addEventListener("click", async () => {
       try {
@@ -133,12 +214,7 @@
 
   document.querySelectorAll("[data-module]").forEach((button) => {
     button.addEventListener("click", () => {
-      const module = button.dataset.module;
-
-      alert(
-        "Le module « " + module +
-        " » sera activé lors d'une prochaine étape."
-      );
+      showModule(button.dataset.module);
     });
   });
 
