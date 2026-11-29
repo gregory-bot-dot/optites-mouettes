@@ -6,44 +6,82 @@
 
   const loginScreen = document.getElementById("login-screen");
   const establishmentScreen = document.getElementById("establishment-screen");
+  const dashboardScreen = document.getElementById("dashboard-screen");
+
   const loginForm = document.getElementById("login-form");
   const loginButton = document.getElementById("login-button");
   const loginError = document.getElementById("login-error");
+
   const selectionMessage = document.getElementById("selection-message");
+  const dashboardEstablishment = document.getElementById("dashboard-establishment");
+
   const cards = document.querySelectorAll("[data-establishment]");
   const logoutButton = document.getElementById("logout-button");
+  const backButton = document.getElementById("back-establishments");
 
-  // Vérification de Firebase
+  const STORAGE_KEY = "creche_establishment";
+
   if (!auth) {
-    loginError.textContent =
-      "Le service de connexion n'a pas pu démarrer. Recharge la page.";
-
+    loginError.textContent = "Le service de connexion n'a pas pu démarrer.";
     loginError.hidden = false;
     return;
   }
 
-  // Affichage de la connexion
   function showLogin() {
     loginScreen.hidden = false;
     establishmentScreen.hidden = true;
+    dashboardScreen.hidden = true;
   }
 
-  // Affichage du choix de crèche
   function showEstablishments() {
     loginScreen.hidden = true;
     establishmentScreen.hidden = false;
+    dashboardScreen.hidden = true;
   }
 
-  // Surveillance automatique de la connexion
+  function showDashboard(establishment) {
+    loginScreen.hidden = true;
+    establishmentScreen.hidden = true;
+    dashboardScreen.hidden = false;
+
+    dashboardEstablishment.textContent =
+      "Établissement de " + establishment;
+  }
+
+  function selectEstablishment(establishment) {
+    localStorage.setItem(STORAGE_KEY, establishment);
+
+    cards.forEach((card) => {
+      const active = card.dataset.establishment === establishment;
+
+      card.classList.toggle("selected", active);
+      card.setAttribute("aria-pressed", String(active));
+    });
+
+    selectionMessage.textContent = establishment + " sélectionné.";
+
+    showDashboard(establishment);
+  }
+
   auth.onAuthStateChanged((user) => {
-    if (user) {
-      showEstablishments();
-    } else {
+    if (!user) {
+      localStorage.removeItem(STORAGE_KEY);
       showLogin();
+      return;
+    }
+
+    const savedEstablishment = localStorage.getItem(STORAGE_KEY);
+
+    if (
+      savedEstablishment === "Douarnenez" ||
+      savedEstablishment === "Concarneau"
+    ) {
+      showDashboard(savedEstablishment);
+    } else {
+      showEstablishments();
     }
   });
 
-  // Connexion avec les anciens comptes
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -58,99 +96,50 @@
 
     try {
       await auth.signInWithEmailAndPassword(email, password);
-
     } catch (error) {
-
-      const messages = {
-        "auth/invalid-email":
-          "L'adresse e-mail n'est pas valide.",
-
-        "auth/user-disabled":
-          "Ce compte a été désactivé.",
-
-        "auth/user-not-found":
-          "Aucun compte ne correspond à cette adresse.",
-
-        "auth/wrong-password":
-          "Mot de passe incorrect.",
-
-        "auth/invalid-credential":
-          "Adresse e-mail ou mot de passe incorrect.",
-
-        "auth/network-request-failed":
-          "Connexion internet indisponible. Réessaie."
-      };
-
-      loginError.textContent =
-  "Erreur Firebase : " + error.code;
-
+      loginError.textContent = "Erreur Firebase : " + error.code;
       loginError.hidden = false;
-
     } finally {
-
       loginButton.disabled = false;
       loginButton.textContent = "Se connecter";
-
     }
   });
 
-  // Choix de l'établissement
   cards.forEach((card) => {
-
     card.addEventListener("click", () => {
-
-      const selected = card.dataset.establishment;
-
-      cards.forEach((item) => {
-
-        const active = item === card;
-
-        item.classList.toggle("selected", active);
-
-        item.setAttribute(
-          "aria-pressed",
-          String(active)
-        );
-
-      });
-
-      localStorage.setItem(
-        "creche_establishment",
-        selected
-      );
-
-      selectionMessage.textContent =
-        selected +
-        " sélectionné. Le tableau de bord sera activé lors de la prochaine étape.";
-
+      selectEstablishment(card.dataset.establishment);
     });
-
   });
 
-  // Déconnexion
-  logoutButton.addEventListener("click", async () => {
+  if (backButton) {
+    backButton.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      showEstablishments();
+    });
+  }
 
-    try {
+  if (logoutButton) {
+    logoutButton.addEventListener("click", async () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        await auth.signOut();
+        showLogin();
+      } catch (error) {
+        selectionMessage.textContent =
+          "La déconnexion n'a pas abouti. Réessaie.";
+      }
+    });
+  }
 
-      await auth.signOut();
+  document.querySelectorAll("[data-module]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const module = button.dataset.module;
 
-      localStorage.removeItem("creche_establishment");
-
-      cards.forEach((card) => {
-        card.classList.remove("selected");
-        card.setAttribute("aria-pressed", "false");
-      });
-
-      selectionMessage.textContent =
-        "Sélectionne un établissement pour commencer.";
-
-    } catch (error) {
-
-      selectionMessage.textContent =
-        "La déconnexion n'a pas abouti. Réessaie.";
-
-    }
-
+      alert(
+        "Le module « " + module +
+        " » sera activé lors d'une prochaine étape."
+      );
+    });
   });
 
 })();
