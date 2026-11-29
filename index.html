@@ -8,14 +8,19 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="O P'tites Mouettes">
+
   <title>O P'tites Mouettes</title>
+
   <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
+
   <header class="app-header">
     <img class="brand-logo"
       src="https://raw.githubusercontent.com/gregory-bot-dot/Test-haccp/main/logo.jpg"
       alt="Logo O P'tites Mouettes">
+
     <div>
       <p class="eyebrow">Bienvenue dans</p>
       <h1>O P'tites Mouettes</h1>
@@ -24,10 +29,16 @@
   </header>
 
   <main>
+
     <section class="welcome-card">
       <span class="welcome-icon">🌊</span>
       <h2>Une nouvelle application prend son envol</h2>
-      <p>Nous reconstruisons votre outil progressivement, en conservant les fonctionnalités utiles de l'ancienne version.</p>
+
+      <p>
+        Nous reconstruisons votre outil progressivement,
+        en conservant les fonctionnalités utiles de l'ancienne version.
+      </p>
+
       <div class="status">
         <span class="status-dot"></span>
         Nouvelle base installée
@@ -42,38 +53,64 @@
     </section>
 
     <div class="establishment-grid">
-      <button class="establishment-card" data-establishment="Douarnenez" aria-pressed="false">
+
+      <button class="establishment-card"
+        data-establishment="Douarnenez"
+        aria-pressed="false">
+
         <span class="place-icon">🌊</span>
         <strong>Douarnenez</strong>
         <small>Espace de gestion</small>
         <span class="card-arrow">→</span>
       </button>
 
-      <button class="establishment-card" data-establishment="Concarneau" aria-pressed="false">
+      <button class="establishment-card"
+        data-establishment="Concarneau"
+        aria-pressed="false">
+
         <span class="place-icon">⛵</span>
         <strong>Concarneau</strong>
         <small>Espace de gestion</small>
         <span class="card-arrow">→</span>
       </button>
+
     </div>
 
-    <p id="selection-message" class="selection-message" aria-live="polite">
+    <p id="selection-message"
+      class="selection-message"
+      aria-live="polite">
       Sélectionne un établissement pour commencer.
     </p>
 
     <section class="coming-soon">
       <span>🧩</span>
+
       <div>
         <strong>Reconstruction en cours</strong>
-        <p>Connexion sécurisée, tableau de bord, HACCP, stocks, pharmacie et activités seront réintégrés par étapes.</p>
+
+        <p>
+          Connexion sécurisée, tableau de bord, HACCP,
+          stocks, pharmacie et activités seront réintégrés par étapes.
+        </p>
       </div>
     </section>
+
   </main>
 
   <footer>
     O P'tites Mouettes <span>•</span> Version en reconstruction
   </footer>
 
+  <!-- Firebase 10.8.0 -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <!-- Configuration Firebase -->
+  <script src="js/firebase.js"></script>
+
+  <!-- Application -->
   <script src="js/app.js"></script>
+
 </body>
 </html>
