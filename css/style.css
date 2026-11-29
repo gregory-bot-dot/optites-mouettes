@@ -1,0 +1,284 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --coral: #ef7c71;
+  --coral-dark: #d15f55;
+  --sea: #eaf7f8;
+  --ink: #293b46;
+  --muted: #71838b;
+  --line: #e4edef;
+  --white: #fff;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--sea);
+  color: var(--ink);
+  font-family: Nunito, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  padding: 24px 18px calc(30px + env(safe-area-inset-bottom));
+}
+
+.app-header {
+  max-width: 760px;
+  margin: 12px auto 28px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.brand-logo {
+  width: 68px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 22px;
+  border: 3px solid white;
+  box-shadow: 0 6px 18px #2c67721a;
+}
+
+.eyebrow {
+  margin: 0 0 3px;
+  color: var(--coral-dark);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+h1, h2, p {
+  margin-top: 0;
+}
+
+.app-header h1 {
+  font-size: clamp(22px, 6vw, 30px);
+  line-height: 1.1;
+  margin: 0;
+  font-weight: 900;
+}
+
+.subtitle {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.welcome-card {
+  background: linear-gradient(140deg, #fff 10%, #fff7f5);
+  border: 1px solid #f6e1de;
+  border-radius: 26px;
+  padding: 26px 23px;
+  box-shadow: 0 10px 28px #28515b0b;
+}
+
+.welcome-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: #fff0ed;
+  border-radius: 16px;
+  font-size: 25px;
+  margin-bottom: 16px;
+}
+
+.welcome-card h2 {
+  font-size: 21px;
+  line-height: 1.2;
+  margin-bottom: 9px;
+}
+
+.welcome-card > p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 30px;
+  background: #eef9f1;
+  color: #39734d;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background: #45a66a;
+  border-radius: 50%;
+}
+
+.section-heading {
+  margin: 28px 2px 13px;
+}
+
+.section-heading h2 {
+  font-size: 19px;
+  margin: 0;
+  font-weight: 900;
+}
+
+.establishment-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.establishment-card {
+  position: relative;
+  text-align: left;
+  min-height: 150px;
+  padding: 18px 15px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  color: var(--ink);
+  font: inherit;
+  box-shadow: 0 6px 18px #28515b09;
+  cursor: pointer;
+  transition: transform .15s, border-color .15s;
+}
+
+.establishment-card:active {
+  transform: scale(.98);
+}
+
+.establishment-card.selected {
+  border: 2px solid var(--coral);
+  padding: 17px 14px;
+  background: #fffaf9;
+}
+
+.place-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: var(--sea);
+  border-radius: 14px;
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.establishment-card strong,
+.establishment-card small {
+  display: block;
+}
+
+.establishment-card strong {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.establishment-card small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.card-arrow {
+  position: absolute;
+  right: 16px;
+  bottom: 17px;
+  color: var(--coral);
+  font-size: 22px;
+}
+
+.selection-message {
+  min-height: 22px;
+  margin: 12px 3px 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.coming-soon {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  padding: 17px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.coming-soon > span {
+  font-size: 22px;
+}
+
+.coming-soon strong {
+  font-size: 14px;
+}
+
+.coming-soon p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+footer {
+  max-width: 760px;
+  margin: 28px auto 0;
+  text-align: center;
+  color: #8ba0a7;
+  font-size: 11px;
+}
+
+footer span {
+  padding: 0 5px;
+  color: var(--coral);
+}
+
+@media (min-width: 600px) {
+  body {
+    padding-top: 38px;
+  }
+
+  .welcome-card {
+    padding: 34px;
+  }
+
+  .establishment-card {
+    min-height: 165px;
+    padding: 22px;
+  }
+
+  .establishment-card.selected {
+    padding: 21px;
+  }
+}
+
+@media (max-width: 360px) {
+  body {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+
+  .establishment-grid {
+    gap: 9px;
+  }
+
+  .establishment-card {
+    padding: 14px 11px;
+  }
+
+  .establishment-card.selected {
+    padding: 13px 10px;
+  }
+}
