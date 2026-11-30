@@ -4,7 +4,7 @@
 // ========================================
 // O P'TITES MOUETTES
 // MODULE PHARMACIE
-// Inventaire et suivi des stocks
+// Mémoire produits et fournisseurs
 // ========================================
 
 (() => {
@@ -52,10 +52,13 @@
 
       return products.filter(p => {
         if (!p.expiry) return false;
-
         const date = new Date(p.expiry + "T00:00:00");
         return date <= limit;
       });
+    }
+
+    function unique(values) {
+      return [...new Set(values.filter(Boolean))];
     }
 
     function display() {
@@ -68,6 +71,9 @@
         "Matériel médical",
         "Autres"
       ];
+
+      const knownProducts = unique(products.map(p => p.name));
+      const knownSuppliers = unique(products.map(p => p.supplier));
 
       const alerts = getAlerts();
       const expiring = getExpiring();
@@ -120,8 +126,14 @@
 
           <form id="pharmacy-form">
             <label>Nom du produit</label>
-            <input id="pharmacy-name" required
-              placeholder="Ex : Sérum physiologique">
+            <input id="pharmacy-name" list="known-pharmacy-products"
+              required placeholder="Ex : Sérum physiologique">
+
+            <datalist id="known-pharmacy-products">
+              ${knownProducts.map(p =>
+                `<option value="${escapeHTML(p)}"></option>`
+              ).join("")}
+            </datalist>
 
             <label>Catégorie</label>
             <select id="pharmacy-category" required>
@@ -144,8 +156,14 @@
             <input id="pharmacy-expiry" type="date">
 
             <label>Fournisseur (facultatif)</label>
-            <input id="pharmacy-supplier"
+            <input id="pharmacy-supplier" list="known-pharmacy-suppliers"
               placeholder="Nom du fournisseur">
+
+            <datalist id="known-pharmacy-suppliers">
+              ${knownSuppliers.map(s =>
+                `<option value="${escapeHTML(s)}"></option>`
+              ).join("")}
+            </datalist>
 
             <button type="submit">Enregistrer le produit</button>
           </form>
@@ -153,7 +171,6 @@
 
         <section class="welcome-card">
           <h3>Inventaire de la pharmacie</h3>
-
           <div>
             ${
               products.length
@@ -202,7 +219,7 @@
                               ${m.type === "initial" ? "Stock initial" :
                                 m.type === "entry" ? "Entrée" : "Sortie"}
                               : ${m.quantity} ${escapeHTML(p.unit)}
-                              <br>Stock après opération : ${m.stockAfter}
+                              <br>Stock après opération : ${m.stockAfter ?? "Non renseigné"}
                               <br><small>${new Date(m.date).toLocaleString("fr-FR")}</small>
                             </p>
                           `).join("")
@@ -217,17 +234,36 @@
         </section>
       `;
 
+      const nameInput = container.querySelector("#pharmacy-name");
+      const categoryInput = container.querySelector("#pharmacy-category");
+      const unitInput = container.querySelector("#pharmacy-unit");
+      const minimumInput = container.querySelector("#pharmacy-minimum");
+      const supplierInput = container.querySelector("#pharmacy-supplier");
+
+      nameInput.addEventListener("change", () => {
+        const previous = products.find(p =>
+          p.name.toLowerCase() === nameInput.value.trim().toLowerCase()
+        );
+
+        if (previous) {
+          categoryInput.value = previous.category;
+          unitInput.value = previous.unit;
+          minimumInput.value = previous.minimum;
+          supplierInput.value = previous.supplier || "";
+        }
+      });
+
       container.querySelector("#pharmacy-form")
         .addEventListener("submit", event => {
           event.preventDefault();
 
-          const name = container.querySelector("#pharmacy-name").value.trim();
-          const category = container.querySelector("#pharmacy-category").value;
+          const name = nameInput.value.trim();
+          const category = categoryInput.value;
           const quantity = Number(container.querySelector("#pharmacy-quantity").value);
-          const minimum = Number(container.querySelector("#pharmacy-minimum").value);
-          const unit = container.querySelector("#pharmacy-unit").value.trim();
+          const minimum = Number(minimumInput.value);
+          const unit = unitInput.value.trim();
           const expiry = container.querySelector("#pharmacy-expiry").value;
-          const supplier = container.querySelector("#pharmacy-supplier").value.trim();
+          const supplier = supplierInput.value.trim();
 
           if (!name || !unit || quantity < 0 || minimum < 0) return;
 
