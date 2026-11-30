@@ -271,23 +271,7 @@
               <button type="button" data-go-tab="add">+ Ajouter</button>
             </div>
 
-            <div class="stock-shortcut-card">
-              <div>
-                <strong>Consulter l'inventaire</strong>
-                <p>Retrouver les produits et leurs quantités disponibles.</p>
-              </div>
-              <button type="button" data-go-tab="inventory">Voir</button>
-            </div>
-
-            <div class="stock-shortcut-card">
-              <div>
-                <strong>Réapprovisionnement</strong>
-                <p>${alerts.length
-                  ? `${alerts.length} produit(s) à vérifier.`
-                  : "Aucun réapprovisionnement nécessaire."}</p>
-              </div>
-              <button type="button" data-go-tab="orders">Consulter</button>
-            </div>
+            
           </section>
 
           <!-- AJOUTER UN PRODUIT -->
