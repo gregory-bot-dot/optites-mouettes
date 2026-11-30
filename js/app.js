@@ -41,11 +41,11 @@
       icon: "📦",
       description: "Alimentation, couches et fournitures."
     },
-    soins: {
-      title: "Soins & pharmacie",
-      icon: "🩺",
-      description: "Suivi des soins et des produits."
-    },
+    pharmacie: {
+  title: "Pharmacie",
+  icon: "💊",
+  description: "Gestion des produits, stocks et péremptions."
+},
     nettoyage: {
       title: "Nettoyage",
       icon: "🧽",
