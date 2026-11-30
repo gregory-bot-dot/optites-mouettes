@@ -57,10 +57,10 @@
       description: "Organisation et informations."
     },
     rapports: {
-      title: "Rapports",
-      icon: "📊",
-      description: "Documents et historiques."
-    }
+  title: "Rapports",
+  icon: "📊",
+  description: "Exports hebdomadaires et mensuels PDF et CSV."
+},
   };
 
   if (!auth) {
