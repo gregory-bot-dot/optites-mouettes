@@ -6,6 +6,7 @@
 // MODULE RAPPORTS
 // Exports PDF et CSV
 // Synchronisation Firebase
+// Logo officiel intégré aux PDF
 // ========================================
 
 (() => {
@@ -16,6 +17,9 @@
     cleaning: "nettoyage",
     haccp: "temps"
   };
+
+  const LOGO_URL =
+    "https://raw.githubusercontent.com/gregory-bot-dot/optites-mouettes/main/logo-op-tites-mouettes.png.jpg";
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -773,7 +777,7 @@
     }
 
     // ========================================
-    // EXPORT PDF
+    // EXPORT PDF AVEC LOGO
     // ========================================
 
     function exportPDF(data) {
@@ -795,8 +799,32 @@
               color: #263b40;
             }
 
-            h1 {
+            .report-header {
+              display: flex;
+              align-items: center;
+              gap: 20px;
+              margin-bottom: 25px;
+              padding-bottom: 18px;
+              border-bottom: 2px solid #dcebed;
+            }
+
+            .report-logo {
+              width: 110px;
+              height: 110px;
+              object-fit: contain;
+              flex-shrink: 0;
+            }
+
+            .report-brand h1 {
               color: #287c85;
+              margin: 0 0 8px;
+              font-size: 25px;
+            }
+
+            .report-brand p {
+              margin: 0;
+              color: #60777b;
+              font-size: 13px;
             }
 
             h2 {
@@ -832,13 +860,28 @@
               body {
                 padding: 0;
               }
+
+              .report-header {
+                break-inside: avoid;
+              }
             }
           </style>
         </head>
 
         <body>
 
-          <h1>O P'tites Mouettes</h1>
+          <header class="report-header">
+            <img
+              class="report-logo"
+              src="${LOGO_URL}"
+              alt="Logo O P'tites Mouettes"
+            >
+
+            <div class="report-brand">
+              <h1>O P'tites Mouettes</h1>
+              <p>Rapport de gestion de l'établissement</p>
+            </div>
+          </header>
 
           <p>
             <strong>Établissement :</strong>
