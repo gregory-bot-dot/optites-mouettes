@@ -1853,3 +1853,22 @@ footer span {
     flex: 1 1 40%;
   }
 }
+.back-navigation {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 16px;
+  margin: 8px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  color: var(--ocean);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.back-navigation:active {
+  transform: scale(0.97);
+}
