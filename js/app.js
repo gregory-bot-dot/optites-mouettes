@@ -34,7 +34,7 @@
     haccp: {
       title: "Hygiène & HACCP",
       icon: "🌡️",
-      description: "Températures, plats témoins et contrôles."
+      description: "Températures, réceptions et contrôles."
     },
     stocks: {
       title: "Gestion des stocks",
@@ -42,21 +42,25 @@
       description: "Alimentation, couches et fournitures."
     },
     pharmacie: {
-  title: "Pharmacie",
-  icon: "💊",
-  description: "Gestion des produits, stocks et péremptions."
-},
+      title: "Pharmacie",
+      icon: "💊",
+      description: "Gestion des produits, stocks et péremptions."
+    },
     nettoyage: {
-  title: "Nettoyage",
-  icon: "🧹",
-  description: "Planning et suivi des tâches d'entretien."
-},
-    
+      title: "Nettoyage",
+      icon: "🧹",
+      description: "Planning et suivi des tâches d'entretien."
+    },
     rapports: {
-  title: "Rapports",
-  icon: "📊",
-  description: "Exports hebdomadaires et mensuels PDF et CSV."
-},
+      title: "Rapports",
+      icon: "📊",
+      description: "Exports hebdomadaires et mensuels PDF et CSV."
+    },
+    sauvegarde: {
+      title: "Sauvegarde",
+      icon: "💾",
+      description: "Export et restauration des données des établissements."
+    }
   };
 
   if (!auth) {
@@ -85,7 +89,6 @@
   function showDashboard(establishment) {
     hideAllScreens();
     dashboardScreen.hidden = false;
-
     dashboardEstablishment.textContent =
       "Établissement de " + establishment;
   }
@@ -106,28 +109,24 @@
     moduleHeading.textContent = module.title;
     moduleDescription.textContent = module.description;
 
+    moduleContent.innerHTML = "";
+
     if (moduleKey === "haccp" && window.HACCP) {
-
-  window.HACCP.render(moduleContent, establishment);
-
-} else if (moduleKey === "stocks" && window.STOCKS) {
-
-  window.STOCKS.render(moduleContent, establishment);
-
-} else if (moduleKey === "pharmacie" && window.PHARMACIE) {
-
-  window.PHARMACIE.render(moduleContent, establishment);
-
-} else if (moduleKey === "nettoyage" && window.NETTOYAGE) {
-  window.NETTOYAGE.render(moduleContent, establishment);
-} else if (moduleKey === "rapports" && window.RAPPORTS) {
-  window.RAPPORTS.render(moduleContent, establishment);
-} else {
-
-  moduleContent.textContent =
-    "Cet espace est prêt à être développé. Les fonctionnalités seront ajoutées progressivement.";
-
-}
+      window.HACCP.render(moduleContent, establishment);
+    } else if (moduleKey === "stocks" && window.STOCKS) {
+      window.STOCKS.render(moduleContent, establishment);
+    } else if (moduleKey === "pharmacie" && window.PHARMACIE) {
+      window.PHARMACIE.render(moduleContent, establishment);
+    } else if (moduleKey === "nettoyage" && window.NETTOYAGE) {
+      window.NETTOYAGE.render(moduleContent, establishment);
+    } else if (moduleKey === "rapports" && window.RAPPORTS) {
+      window.RAPPORTS.render(moduleContent, establishment);
+    } else if (moduleKey === "sauvegarde" && window.SAUVEGARDE) {
+      window.SAUVEGARDE.render(moduleContent, establishment);
+    } else {
+      moduleContent.textContent =
+        "Ce module n'est pas encore disponible.";
+    }
 
     hideAllScreens();
     moduleScreen.hidden = false;
@@ -138,13 +137,11 @@
 
     cards.forEach((card) => {
       const active = card.dataset.establishment === establishment;
-
       card.classList.toggle("selected", active);
       card.setAttribute("aria-pressed", String(active));
     });
 
     selectionMessage.textContent = establishment + " sélectionné.";
-
     showDashboard(establishment);
   }
 
