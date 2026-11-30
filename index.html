@@ -12,35 +12,28 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="O P'tites Mouettes">
 
-  <link
-    rel="icon"
-    type="image/jpeg"
+  <link rel="icon" type="image/jpeg"
     href="https://raw.githubusercontent.com/gregory-bot-dot/optites-mouettes/main/logo-op-tites-mouettes.png.jpg">
 
-  <link
-    rel="apple-touch-icon"
+  <link rel="apple-touch-icon"
     href="https://raw.githubusercontent.com/gregory-bot-dot/optites-mouettes/main/logo-op-tites-mouettes.png.jpg">
 
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 
 <body>
 
   <main class="auth-main">
 
-    <!-- =================================
-         CONNEXION
-    ================================== -->
+    <!-- CONNEXION -->
 
     <section id="login-screen" class="login-panel">
 
-      <img
-        class="brand-logo login-brand"
+      <img class="brand-logo login-brand"
         src="https://raw.githubusercontent.com/gregory-bot-dot/optites-mouettes/main/logo-op-tites-mouettes.png.jpg"
         alt="Logo O P'tites Mouettes">
 
       <p class="eyebrow">Bienvenue dans votre espace</p>
-
       <h1>O P'tites Mouettes</h1>
 
       <p class="login-intro">
@@ -51,59 +44,34 @@
       <form id="login-form">
 
         <label for="loginEmail">Adresse e-mail</label>
-
-        <input
-          id="loginEmail"
-          name="email"
-          type="email"
-          placeholder="nom@exemple.fr"
-          autocomplete="username"
-          autocapitalize="none"
-          required>
+        <input id="loginEmail" name="email" type="email"
+          placeholder="nom@exemple.fr" autocomplete="username"
+          autocapitalize="none" required>
 
         <label for="loginPassword">Mot de passe</label>
-
-        <input
-          id="loginPassword"
-          name="password"
-          type="password"
+        <input id="loginPassword" name="password" type="password"
           placeholder="Votre mot de passe"
-          autocomplete="current-password"
-          required>
+          autocomplete="current-password" required>
 
-        <button
-          id="login-button"
-          class="login-button"
-          type="submit">
+        <button id="login-button" class="login-button" type="submit">
           Se connecter
         </button>
 
       </form>
 
-      <p
-        id="login-error"
-        class="login-error"
-        role="alert"
-        hidden>
-      </p>
-
-      <p class="login-security">
-        🔒 Connexion sécurisée
-      </p>
+      <p id="login-error" class="login-error" role="alert" hidden></p>
+      <p class="login-security">🔒 Connexion sécurisée</p>
 
     </section>
 
 
-    <!-- =================================
-         CHOIX DE L'ÉTABLISSEMENT
-    ================================== -->
+    <!-- CHOIX DE L'ÉTABLISSEMENT -->
 
     <section id="establishment-screen" hidden>
 
       <header class="app-header">
 
-        <img
-          class="brand-logo"
+        <img class="brand-logo"
           src="https://raw.githubusercontent.com/gregory-bot-dot/optites-mouettes/main/logo-op-tites-mouettes.png.jpg"
           alt="Logo O P'tites Mouettes">
 
@@ -116,298 +84,171 @@
       </header>
 
       <section class="welcome-card">
-
         <span class="welcome-icon">🌊</span>
-
         <h2>Bienvenue !</h2>
-
         <p>
           Retrouvez votre espace de gestion et choisissez
           l'établissement sur lequel vous souhaitez travailler.
         </p>
-
         <div class="status">
           <span class="status-dot"></span>
           Connexion sécurisée
         </div>
-
       </section>
 
       <section class="section-heading">
-
         <p class="eyebrow">VOS ÉTABLISSEMENTS</p>
-
         <h2>Choisir une crèche</h2>
-
       </section>
 
       <div class="establishment-grid">
 
-        <button
-          class="establishment-card"
-          type="button"
-          data-establishment="Douarnenez"
-          aria-pressed="false">
-
+        <button class="establishment-card" type="button"
+          data-establishment="Douarnenez" aria-pressed="false">
           <span class="place-icon">🌊</span>
-
           <strong>Douarnenez</strong>
-
           <small>Accéder à l'établissement</small>
-
           <span class="card-arrow">→</span>
-
         </button>
 
-        <button
-          class="establishment-card"
-          type="button"
-          data-establishment="Concarneau"
-          aria-pressed="false">
-
+        <button class="establishment-card" type="button"
+          data-establishment="Concarneau" aria-pressed="false">
           <span class="place-icon">⛵</span>
-
           <strong>Concarneau</strong>
-
           <small>Accéder à l'établissement</small>
-
           <span class="card-arrow">→</span>
-
         </button>
 
       </div>
 
-      <p
-        id="selection-message"
-        class="selection-message"
+      <p id="selection-message" class="selection-message"
         aria-live="polite">
         Sélectionnez un établissement pour commencer.
       </p>
 
-      <button
-        id="logout-button"
-        class="logout-button"
-        type="button">
+      <button id="logout-button" class="logout-button" type="button">
         Se déconnecter
       </button>
 
     </section>
 
 
-    <!-- =================================
-         TABLEAU DE BORD
-    ================================== -->
+    <!-- TABLEAU DE BORD -->
 
     <section id="dashboard-screen" hidden>
 
       <header class="app-header">
 
-        <img
-          class="brand-logo"
+        <img class="brand-logo"
           src="https://raw.githubusercontent.com/gregory-bot-dot/optites-mouettes/main/logo-op-tites-mouettes.png.jpg"
           alt="Logo O P'tites Mouettes">
 
         <div>
           <p class="eyebrow">Votre espace professionnel</p>
           <h1>O P'tites Mouettes</h1>
-          <p
-            id="dashboard-establishment"
-            class="subtitle">
-          </p>
+          <p id="dashboard-establishment" class="subtitle"></p>
         </div>
 
       </header>
 
       <section class="welcome-card">
-
         <span class="welcome-icon">🐚</span>
-
         <h2>Bienvenue dans votre espace !</h2>
-
         <p>
           Tous vos outils de gestion sont réunis ici.
           Sélectionnez un espace pour accéder à ses fonctionnalités.
         </p>
-
         <div class="status">
           <span class="status-dot"></span>
           Espace sécurisé
         </div>
-
       </section>
 
+      <!-- CITATION ET RITUEL DU JOUR -->
+
+      <div id="daily-ritual-container"></div>
+
       <section class="section-heading">
-
         <p class="eyebrow">VOTRE QUOTIDIEN</p>
-
         <h2>Les espaces de gestion</h2>
-
       </section>
 
       <div class="dashboard-grid">
 
-        <!-- HYGIÈNE HACCP -->
-
-        <button
-          class="dashboard-card"
-          type="button"
-          data-module="haccp">
-
+        <button class="dashboard-card" type="button" data-module="haccp">
           <span class="dashboard-icon">🌡️</span>
-
           <strong>Hygiène & HACCP</strong>
-
-          <small>
-            Températures, réceptions et contrôles alimentaires
-          </small>
-
+          <small>Températures, réceptions et contrôles alimentaires</small>
         </button>
 
-        <!-- STOCKS -->
-
-        <button
-          class="dashboard-card"
-          type="button"
-          data-module="stocks">
-
+        <button class="dashboard-card" type="button" data-module="stocks">
           <span class="dashboard-icon">📦</span>
-
           <strong>Gestion des stocks</strong>
-
-          <small>
-            Produits, quantités et mouvements de stock
-          </small>
-
+          <small>Produits, quantités et mouvements de stock</small>
         </button>
 
-        <!-- PHARMACIE -->
-
-        <button
-          class="dashboard-card"
-          type="button"
-          data-module="pharmacie">
-
+        <button class="dashboard-card" type="button" data-module="pharmacie">
           <span class="dashboard-icon">💊</span>
-
           <strong>Pharmacie</strong>
-
-          <small>
-            Inventaire, fournisseurs et dates de péremption
-          </small>
-
+          <small>Inventaire, fournisseurs et dates de péremption</small>
         </button>
 
-        <!-- NETTOYAGE -->
-
-        <button
-          class="dashboard-card"
-          type="button"
-          data-module="nettoyage">
-
+        <button class="dashboard-card" type="button" data-module="nettoyage">
           <span class="dashboard-icon">🧹</span>
-
           <strong>Nettoyage</strong>
-
-          <small>
-            Planning, entretien et suivi des tâches
-          </small>
-
+          <small>Planning, entretien et suivi des tâches</small>
         </button>
 
-        <!-- RAPPORTS -->
-
-        <button
-          class="dashboard-card"
-          type="button"
-          data-module="rapports">
-
+        <button class="dashboard-card" type="button" data-module="rapports">
           <span class="dashboard-icon">📊</span>
-
           <strong>Rapports</strong>
-
-          <small>
-            Historiques et exports PDF et CSV
-          </small>
-
+          <small>Historiques et exports PDF et CSV</small>
         </button>
 
-        <!-- SAUVEGARDE -->
-
-        <button
-          class="dashboard-card"
-          type="button"
-          data-module="sauvegarde">
-
+        <button class="dashboard-card" type="button" data-module="sauvegarde">
           <span class="dashboard-icon">💾</span>
-
           <strong>Sauvegarde</strong>
-
-          <small>
-            Export et protection de vos données
-          </small>
-
+          <small>Export et protection de vos données</small>
         </button>
 
       </div>
 
-      <button
-        id="back-establishments"
-        class="logout-button"
-        type="button">
+      <button id="back-establishments" class="logout-button" type="button">
         ⇄ Changer d'établissement
       </button>
 
     </section>
 
 
-    <!-- =================================
-         ÉCRAN DES MODULES
-    ================================== -->
+    <!-- ÉCRAN DES MODULES -->
 
     <section id="module-screen" hidden>
 
       <header class="app-header">
 
-        <img
-          class="brand-logo"
+        <img class="brand-logo"
           src="https://raw.githubusercontent.com/gregory-bot-dot/optites-mouettes/main/logo-op-tites-mouettes.png.jpg"
           alt="Logo O P'tites Mouettes">
 
         <div>
           <p class="eyebrow">Votre espace professionnel</p>
-
           <h1 id="module-title">Module</h1>
-
-          <p
-            id="module-establishment"
-            class="subtitle">
-          </p>
+          <p id="module-establishment" class="subtitle"></p>
         </div>
 
       </header>
 
       <section class="welcome-card">
 
-        <span
-          id="module-icon"
-          class="welcome-icon">
-          🌊
-        </span>
-
+        <span id="module-icon" class="welcome-icon">🌊</span>
         <h2 id="module-heading">Bienvenue</h2>
-
-        <p id="module-description">
-          Votre espace de gestion.
-        </p>
+        <p id="module-description">Votre espace de gestion.</p>
 
       </section>
 
       <div id="module-content"></div>
 
-      <button
-        id="back-dashboard"
-        class="logout-button"
-        type="button">
+      <button id="back-dashboard" class="logout-button" type="button">
         ← Retour aux espaces de gestion
       </button>
 
@@ -422,34 +263,25 @@
   </footer>
 
 
-  <!-- =================================
-       FIREBASE
-  ================================== -->
+  <!-- FIREBASE -->
 
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
 
-  <!-- =================================
-       APPLICATION ET MODULES
-  ================================== -->
+  <!-- APPLICATION ET MODULES -->
 
   <script src="js/firebase.js"></script>
-
   <script src="js/haccp.js"></script>
-
   <script src="js/stocks.js"></script>
-
   <script src="js/pharmacie.js"></script>
-
   <script src="js/nettoyage.js"></script>
-
   <script src="js/rapports.js"></script>
-
   <script src="js/sauvegarde.js"></script>
+
+  <!-- RITUEL DU JOUR -->
+  <script src="js/activities.js"></script>
 
   <script src="js/app.js"></script>
 
