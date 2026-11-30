@@ -3,12 +3,16 @@
 
 // ========================================
 // O P'TITES MOUETTES
-// MODULE RITUEL DU JOUR
-// Citation quotidienne + activités IA
+// RITUEL DU JOUR ET ACTIVITÉS IA
+// Version séparée et modernisée
 // ========================================
 
 (() => {
   const PROXY_URL = "https://ai-hub-proxy.pasquet-gregory.workers.dev";
+
+  // ========================================
+  // CITATIONS
+  // ========================================
 
   const QUOTES = [
     "Chaque petit progrès mérite une grande attention.",
@@ -20,7 +24,11 @@
     "Les petits moments d'aujourd'hui construisent les grands souvenirs de demain."
   ];
 
-  const FALLBACK_ACTIVITIES = [
+  // ========================================
+  // BIBLIOTHÈQUE DES RITUELS
+  // ========================================
+
+  const RITUALS = [
     {
       title: "Les animaux en mouvement",
       summary: "Une activité corporelle et musicale pour bouger, imiter et s'amuser ensemble.",
@@ -89,6 +97,10 @@
     }
   ];
 
+  // ========================================
+  // OUTILS
+  // ========================================
+
   function dayIndex(length) {
     const now = new Date();
     const start = new Date(now.getFullYear(), 0, 0);
@@ -98,20 +110,25 @@
 
   function makeElement(tag, className, text) {
     const node = document.createElement(tag);
+
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
+
     return node;
   }
 
   function addSection(parent, title, content) {
     const section = makeElement("section", "activity-detail-section");
+
     section.appendChild(makeElement("h4", "", title));
 
     if (Array.isArray(content)) {
       const list = makeElement("ul");
-      content.forEach((item) => {
+
+      content.forEach(item => {
         list.appendChild(makeElement("li", "", item));
       });
+
       section.appendChild(list);
     } else {
       section.appendChild(makeElement("p", "", content || ""));
@@ -130,12 +147,8 @@
       objective: String(activity.objective || "").trim(),
       materials: Array.isArray(activity.materials) ? activity.materials : [],
       steps: Array.isArray(activity.steps) ? activity.steps : [],
-      variations: Array.isArray(activity.variations)
-        ? activity.variations
-        : [],
-      vigilance: Array.isArray(activity.vigilance)
-        ? activity.vigilance
-        : []
+      variations: Array.isArray(activity.variations) ? activity.variations : [],
+      vigilance: Array.isArray(activity.vigilance) ? activity.vigilance : []
     };
 
     if (
@@ -150,6 +163,10 @@
     return result;
   }
 
+  // ========================================
+  // COMMUNICATION AVEC L'IA
+  // ========================================
+
   function extractMessage(data) {
     const content = data &&
       data.choices &&
@@ -161,8 +178,8 @@
 
     if (Array.isArray(content)) {
       return content
-        .filter((part) => part && part.type === "text")
-        .map((part) => part.text || "")
+        .filter(part => part && part.type === "text")
+        .map(part => part.text || "")
         .join("\n");
     }
 
@@ -170,7 +187,7 @@
   }
 
   function parseActivity(raw) {
-    let cleaned = String(raw || "")
+    const cleaned = String(raw || "")
       .trim()
       .replace(/^```(?:json)?\s*/i, "")
       .replace(/\s*```$/, "");
@@ -206,6 +223,7 @@ Prépare UNE activité d'éveil réaliste, bienveillante et adaptée aux paramè
 - Météo : ${parameters.weather || "Non précisée"}
 
 L'activité doit être réalisable en crèche avec une équipe encadrante.
+
 Adapte les propositions à l'âge et au nombre d'enfants.
 Ne propose aucun petit objet pouvant être avalé.
 Prends en compte les risques d'allergies, d'ingestion, de chute et de surveillance.
@@ -260,19 +278,33 @@ en respectant exactement cette structure :
     return parseActivity(extractMessage(data));
   }
 
-  function renderActivityDetails(parent, activity) {
+  // ========================================
+  // AFFICHAGE DES DÉTAILS
+  // ========================================
+
+  function renderActivityDetails(parent, activity, includeSummary) {
     parent.innerHTML = "";
 
     parent.appendChild(
       makeElement("h3", "activity-generated-title", activity.title)
     );
 
+    if (includeSummary && activity.summary) {
+      parent.appendChild(
+        makeElement("p", "activity-detail-summary", activity.summary)
+      );
+    }
+
     addSection(parent, "🎯 Objectif d'éveil", activity.objective);
     addSection(parent, "🧺 Matériel", activity.materials);
     addSection(parent, "👣 Déroulé pas à pas", activity.steps);
-    addSection(parent, "🌱 Variantes", activity.variations);
+    addSection(parent, "🌱 Variantes selon l'âge", activity.variations);
     addSection(parent, "🛡️ Points de vigilance", activity.vigilance);
   }
+
+  // ========================================
+  // AFFICHAGE DU TABLEAU DE BORD
+  // ========================================
 
   function renderDashboard(container) {
     if (!container) return;
@@ -280,54 +312,91 @@ en respectant exactement cette structure :
     container.innerHTML = "";
 
     const quote = QUOTES[dayIndex(QUOTES.length)];
-    const fallback = FALLBACK_ACTIVITIES[
-      dayIndex(FALLBACK_ACTIVITIES.length)
-    ];
+    const ritual = RITUALS[dayIndex(RITUALS.length)];
 
     const layout = makeElement("div", "daily-ritual");
 
+    // ----------------------------------------
+    // CITATION DU JOUR
+    // ----------------------------------------
+
     const quoteCard = makeElement("section", "daily-quote-card");
+
     quoteCard.appendChild(
       makeElement("p", "daily-ritual-eyebrow", "✨ LA CITATION DU JOUR")
     );
+
     quoteCard.appendChild(
       makeElement("p", "daily-quote-text", "« " + quote + " »")
     );
 
-    const activityCard = makeElement("section", "daily-activity-card");
+    // ----------------------------------------
+    // RITUEL PRÉENREGISTRÉ
+    // ----------------------------------------
 
-    activityCard.appendChild(
+    const ritualCard = makeElement("section", "daily-activity-card ritual-library-card");
+
+    ritualCard.appendChild(
       makeElement("p", "daily-ritual-eyebrow", "🌿 LE RITUEL DU JOUR")
     );
 
-    const fallbackTitle = makeElement(
-      "h3",
-      "daily-activity-title",
-      fallback.title
+    ritualCard.appendChild(
+      makeElement("h3", "daily-activity-title", ritual.title)
     );
 
-    const fallbackSummary = makeElement(
-      "p",
-      "daily-activity-summary",
-      fallback.summary
+    ritualCard.appendChild(
+      makeElement("p", "daily-activity-summary", ritual.summary)
     );
 
-    const actions = makeElement("div", "daily-activity-actions");
-
-    const detailButton = makeElement(
+    const ritualToggle = makeElement(
       "button",
       "activity-primary-button",
-      "✨ Activité détaillée"
+      "Voir le déroulement du rituel"
     );
-    detailButton.type = "button";
 
-    actions.appendChild(detailButton);
+    ritualToggle.type = "button";
+    ritualToggle.setAttribute("aria-expanded", "false");
 
-    const optionsPanel = makeElement("div", "activity-options");
-    optionsPanel.hidden = true;
+    const ritualDetails = makeElement("div", "activity-ritual-details");
+    ritualDetails.hidden = true;
 
-    optionsPanel.appendChild(
-      makeElement("h4", "", "Personnaliser l'activité")
+    renderActivityDetails(ritualDetails, ritual, false);
+
+    ritualToggle.addEventListener("click", () => {
+      ritualDetails.hidden = !ritualDetails.hidden;
+
+      ritualToggle.textContent = ritualDetails.hidden
+        ? "Voir le déroulement du rituel"
+        : "Masquer le déroulement";
+
+      ritualToggle.setAttribute(
+        "aria-expanded",
+        String(!ritualDetails.hidden)
+      );
+    });
+
+    ritualCard.append(ritualToggle, ritualDetails);
+
+    // ----------------------------------------
+    // CRÉATION D'ACTIVITÉ AVEC L'IA
+    // ----------------------------------------
+
+    const aiCard = makeElement("section", "daily-activity-card ai-activity-card");
+
+    aiCard.appendChild(
+      makeElement("p", "daily-ritual-eyebrow", "🤖 CRÉATION D'ACTIVITÉ AVEC L'IA")
+    );
+
+    aiCard.appendChild(
+      makeElement("h3", "daily-activity-title", "Imaginez une nouvelle activité")
+    );
+
+    aiCard.appendChild(
+      makeElement(
+        "p",
+        "daily-activity-summary",
+        "Préparez une activité personnalisée selon votre groupe d'enfants, la durée et vos envies."
+      )
     );
 
     const form = makeElement("form", "activity-form");
@@ -341,6 +410,7 @@ en respectant exactement cette structure :
 
     const age = makeElement("select");
     age.required = true;
+
     [
       ["3-12 mois", "Bébés 3–12 mois"],
       ["12-24 mois", "12–24 mois"],
@@ -351,6 +421,7 @@ en respectant exactement cette structure :
       option.value = value;
       age.appendChild(option);
     });
+
     addField("Tranche d'âge", age);
 
     const children = makeElement("input");
@@ -359,29 +430,32 @@ en respectant exactement cette structure :
     children.max = "30";
     children.value = "6";
     children.required = true;
+
     addField("Nombre d'enfants", children);
 
     const duration = makeElement("select");
     duration.required = true;
-    [10, 15, 20, 30, 45].forEach((minutes) => {
-      const option = makeElement(
-        "option",
-        "",
-        minutes + " minutes"
-      );
+
+    [10, 15, 20, 30, 45].forEach(minutes => {
+      const option = makeElement("option", "", minutes + " minutes");
       option.value = String(minutes);
+
       if (minutes === 15) option.selected = true;
+
       duration.appendChild(option);
     });
-    addField("Durée", duration);
+
+    addField("Durée de l'activité", duration);
 
     const theme = makeElement("input");
     theme.type = "text";
     theme.maxLength = 80;
     theme.placeholder = "Ex. : automne, animaux, couleurs…";
+
     addField("Thème (facultatif)", theme);
 
     const weather = makeElement("select");
+
     [
       ["", "Non précisée"],
       ["Soleil", "Soleil"],
@@ -394,13 +468,15 @@ en respectant exactement cette structure :
       option.value = value;
       weather.appendChild(option);
     });
+
     addField("Météo (facultatif)", weather);
 
     const generateButton = makeElement(
       "button",
       "activity-primary-button",
-      "Générer mon activité"
+      "✨ Générer mon activité"
     );
+
     generateButton.type = "submit";
     form.appendChild(generateButton);
 
@@ -411,16 +487,18 @@ en respectant exactement cette structure :
     const generatedPanel = makeElement("div", "activity-generated");
     generatedPanel.hidden = true;
 
+    const generatedContent = makeElement("div", "activity-generated-content");
+
     const regenerateButton = makeElement(
       "button",
       "activity-secondary-button",
-      "↻ Régénérer"
+      "↻ Générer une autre activité"
     );
-    regenerateButton.type = "button";
-    generatedPanel.appendChild(regenerateButton);
 
-    const generatedContent = makeElement("div", "activity-generated-content");
-    generatedPanel.appendChild(generatedContent);
+    regenerateButton.type = "button";
+    regenerateButton.hidden = true;
+
+    generatedPanel.append(generatedContent, regenerateButton);
 
     let lastParameters = null;
     let generating = false;
@@ -429,36 +507,40 @@ en respectant exactement cette structure :
       if (generating) return;
 
       generating = true;
+
       generateButton.disabled = true;
       regenerateButton.disabled = true;
+
       generateButton.textContent = "Préparation de l'activité…";
-      status.textContent = "L'IA prépare une activité adaptée…";
+      status.textContent = "L'IA prépare une activité adaptée à votre groupe…";
 
       try {
         const activity = await generateActivity(parameters);
 
-        renderActivityDetails(generatedContent, activity);
+        renderActivityDetails(generatedContent, activity, false);
+
         generatedPanel.hidden = false;
-        status.textContent = "✓ Nouvelle activité générée.";
+        regenerateButton.hidden = false;
+
+        status.textContent = "✓ Votre nouvelle activité est prête.";
       } catch (error) {
-        console.warn("Rituel du jour :", error);
-        generatedPanel.hidden = true;
+        console.warn("Génération d'activité :", error);
+
         status.textContent =
-          "L'IA est momentanément indisponible. " +
-          "L'activité statique du jour reste affichée.";
+          "L'activité n'a pas pu être générée : " +
+          (error.message || "service momentanément indisponible.");
+
       } finally {
         generating = false;
+
         generateButton.disabled = false;
         regenerateButton.disabled = false;
-        generateButton.textContent = "Générer mon activité";
+
+        generateButton.textContent = "✨ Générer mon activité";
       }
     }
 
-    detailButton.addEventListener("click", () => {
-      optionsPanel.hidden = !optionsPanel.hidden;
-    });
-
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", event => {
       event.preventDefault();
 
       const count = Number(children.value);
@@ -486,17 +568,22 @@ en respectant exactement cette structure :
       }
     });
 
-    activityCard.append(
-      fallbackTitle,
-      fallbackSummary,
-      actions,
-      optionsPanel,
+    aiCard.append(
+      form,
       status,
       generatedPanel
     );
 
-    optionsPanel.appendChild(form);
-    layout.append(quoteCard, activityCard);
+    // ----------------------------------------
+    // ASSEMBLAGE FINAL
+    // ----------------------------------------
+
+    layout.append(
+      quoteCard,
+      ritualCard,
+      aiCard
+    );
+
     container.appendChild(layout);
   }
 
