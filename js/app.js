@@ -31,6 +31,10 @@
 
   const STORAGE_KEY = "creche_establishment";
 
+  // Historique de navigation
+  let navigationHistory = [];
+  let currentScreen = null;
+
   const modules = {
     haccp: {
       title: "Hygiène & HACCP",
@@ -77,14 +81,17 @@
     moduleScreen.hidden = true;
   }
 
+  // Affichage des écrans
   function showLogin() {
     hideAllScreens();
     loginScreen.hidden = false;
+    currentScreen = "login";
   }
 
   function showEstablishments() {
     hideAllScreens();
     establishmentScreen.hidden = false;
+    currentScreen = "establishments";
   }
 
   function showDashboard(establishment) {
@@ -97,6 +104,8 @@
     if (ritualContainer && window.ACTIVITIES) {
       window.ACTIVITIES.renderDashboard(ritualContainer);
     }
+
+    currentScreen = "dashboard";
   }
 
   function showModule(moduleKey) {
@@ -136,6 +145,72 @@
 
     hideAllScreens();
     moduleScreen.hidden = false;
+    currentScreen = "module";
+  }
+
+  // Navigation avec mémorisation de l'écran précédent
+  function navigateTo(screen, establishment, moduleKey) {
+    if (currentScreen && currentScreen !== screen) {
+      navigationHistory.push({
+        screen: currentScreen,
+        establishment: localStorage.getItem(STORAGE_KEY)
+      });
+    }
+
+    if (screen === "dashboard") {
+      showDashboard(establishment);
+    } else if (screen === "module") {
+      showModule(moduleKey);
+    } else if (screen === "establishments") {
+      showEstablishments();
+    }
+  }
+
+  // Retour au véritable écran précédent
+  function goBack() {
+    if (!navigationHistory.length) {
+      if (currentScreen === "module") {
+        const establishment = localStorage.getItem(STORAGE_KEY);
+        if (establishment) {
+          showDashboard(establishment);
+          return;
+        }
+      }
+
+      if (currentScreen === "dashboard") {
+        localStorage.removeItem(STORAGE_KEY);
+        showEstablishments();
+        return;
+      }
+
+      return;
+    }
+
+    const previous = navigationHistory.pop();
+
+    if (previous.screen === "establishments") {
+      localStorage.removeItem(STORAGE_KEY);
+      showEstablishments();
+      return;
+    }
+
+    if (previous.screen === "dashboard") {
+      const establishment =
+        previous.establishment ||
+        localStorage.getItem(STORAGE_KEY);
+
+      if (establishment) {
+        showDashboard(establishment);
+      } else {
+        showEstablishments();
+      }
+      return;
+    }
+
+    if (previous.screen === "module") {
+      // Réserve la possibilité de revenir à un module précédent.
+      showEstablishments();
+    }
   }
 
   function selectEstablishment(establishment) {
@@ -148,10 +223,14 @@
     });
 
     selectionMessage.textContent = establishment + " sélectionné.";
-    showDashboard(establishment);
+
+    navigateTo("dashboard", establishment);
   }
 
+  // État initial après connexion Firebase
   auth.onAuthStateChanged((user) => {
+    navigationHistory = [];
+
     if (!user) {
       localStorage.removeItem(STORAGE_KEY);
       showLogin();
@@ -170,6 +249,7 @@
     }
   });
 
+  // Connexion
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -193,34 +273,27 @@
     }
   });
 
+  // Sélection de l'établissement
   cards.forEach((card) => {
     card.addEventListener("click", () => {
       selectEstablishment(card.dataset.establishment);
     });
   });
 
+  // Tous les boutons de retour utilisent le même historique
   if (backButton) {
-    backButton.addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      showEstablishments();
-    });
+    backButton.addEventListener("click", goBack);
   }
 
   if (backDashboardButton) {
-    backDashboardButton.addEventListener("click", () => {
-      const establishment = localStorage.getItem(STORAGE_KEY);
-
-      if (establishment) {
-        showDashboard(establishment);
-      } else {
-        showEstablishments();
-      }
-    });
+    backDashboardButton.addEventListener("click", goBack);
   }
 
+  // Déconnexion
   if (logoutButton) {
     logoutButton.addEventListener("click", async () => {
       try {
+        navigationHistory = [];
         localStorage.removeItem(STORAGE_KEY);
         await auth.signOut();
         showLogin();
@@ -231,9 +304,10 @@
     });
   }
 
+  // Ouverture des modules
   document.querySelectorAll("[data-module]").forEach((button) => {
     button.addEventListener("click", () => {
-      showModule(button.dataset.module);
+      navigateTo("module", null, button.dataset.module);
     });
   });
 
