@@ -211,14 +211,15 @@
       }
 
       const result = {
-        establishment,
-        period,
-        haccp: [],
-        stocks: [],
-        pharmacy: [],
-        cleaning: []
-      };
-
+  establishment,
+  period,
+  haccp: [],
+  stocks: [],
+  stocksInventory: [],
+  pharmacy: [],
+  pharmacyInventory: [],
+  cleaning: []
+};
       if ($("report-stocks").checked) {
         const products = readStorage(
           STOCK_PREFIX + establishment, []
