@@ -2117,3 +2117,21 @@ footer span {
     font-size: 16px;
   }
 }
+
+/* Correction lisibilité citation du jour */
+
+.daily-quote-card {
+  background: #ffffff !important;
+  color: #263f4a !important;
+  border: 1px solid #e4eceb !important;
+  border-left: 4px solid #65b9b2 !important;
+  box-shadow: 0 3px 12px rgba(23, 78, 99, 0.045);
+}
+
+.daily-quote-card .daily-ritual-eyebrow {
+  color: #267b83 !important;
+}
+
+.daily-quote-card .daily-quote-text {
+  color: #263f4a !important;
+}
