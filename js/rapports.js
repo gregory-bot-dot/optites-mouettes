@@ -23,12 +23,25 @@
   }
 
   function localDate(date) {
-    const d = new Date(date);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
+  if (!date) return "";
+
+  const value = String(date);
+
+  // Les dates sans heure ne doivent pas changer de jour.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return value;
   }
+
+  const d = new Date(date);
+
+  if (Number.isNaN(d.getTime())) return "";
+
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+
+  return `${y}-${m}-${day}`;
+}
 
   function readStorage(key, fallback) {
     try {
