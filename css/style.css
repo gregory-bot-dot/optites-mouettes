@@ -1339,3 +1339,517 @@ footer span {
     gap: 4px !important;
   }
 }
+
+/* ========================================
+   O'PTITES MOUETTES — DESIGN MODULE STOCKS
+======================================== */
+
+.stock-module {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  color: var(--ink);
+}
+
+/* En-tête compact */
+.stock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 11px 13px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+
+.stock-header-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stock-main-icon {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  background: var(--turquoise-light);
+  border-radius: 12px;
+  font-size: 21px;
+}
+
+.stock-header h2 {
+  margin: 0 !important;
+  font-size: 16px !important;
+  color: var(--ocean);
+}
+
+.stock-header p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.stock-cloud-status {
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: var(--turquoise-light);
+  color: var(--ocean);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Navigation */
+.stock-navigation {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  padding: 7px;
+  background: #edf5f4;
+  border-radius: 14px;
+}
+
+.stock-navigation button {
+  position: relative;
+  min-height: 39px;
+  padding: 8px 7px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ocean);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.stock-navigation button.active {
+  background: white;
+  border-color: var(--line);
+  box-shadow: 0 2px 6px rgba(27,73,82,.08);
+}
+
+.stock-nav-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  margin-left: 3px;
+  padding: 0 4px;
+  border-radius: 20px;
+  background: var(--coral);
+  color: white;
+  font-size: 9px;
+}
+
+/* Panneaux */
+.stock-panel {
+  padding: 13px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgba(27,73,82,.035);
+}
+
+.stock-panel[hidden] {
+  display: none !important;
+}
+
+.stock-section-heading {
+  margin-bottom: 12px;
+}
+
+.stock-section-heading h3 {
+  margin: 0 !important;
+  color: var(--ocean);
+  font-size: 16px !important;
+}
+
+.stock-section-heading p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Statistiques */
+.stock-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 13px;
+}
+
+.stock-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 12px;
+  background: var(--turquoise-light);
+  border-radius: 13px;
+}
+
+.stock-stat-card.warning {
+  background: #fff1ed;
+}
+
+.stock-stat-icon {
+  font-size: 18px;
+}
+
+.stock-stat-card strong {
+  color: var(--ocean);
+  font-size: 23px;
+  line-height: 1;
+}
+
+.stock-stat-card span:last-child {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* Raccourcis */
+.stock-shortcut-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+
+.stock-shortcut-card strong {
+  color: var(--ocean);
+  font-size: 12px;
+}
+
+.stock-shortcut-card p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.stock-shortcut-card button {
+  flex-shrink: 0;
+  padding: 8px 11px;
+  border: none;
+  border-radius: 9px;
+  background: var(--turquoise-light);
+  color: var(--ocean);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Formulaire */
+.stock-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.stock-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.stock-field label {
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.stock-field input,
+.stock-field select {
+  width: 100%;
+  min-height: 41px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbfdfc;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.stock-field input:focus,
+.stock-field select:focus {
+  outline: 2px solid rgba(101,185,178,.3);
+  border-color: var(--turquoise);
+}
+
+.stock-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.stock-primary-button {
+  min-height: 43px;
+  margin-top: 4px;
+  padding: 10px 13px;
+  border: none;
+  border-radius: 11px;
+  background: var(--ocean);
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Recherche */
+.stock-search {
+  margin-bottom: 11px;
+}
+
+.stock-search input {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbfdfc;
+  font-size: 12px;
+}
+
+/* Produits */
+.stock-product-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stock-product-card,
+.stock-order-card {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+}
+
+.stock-product-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stock-product-top h4 {
+  margin: 0 0 4px !important;
+  color: var(--ocean);
+  font-size: 13px !important;
+}
+
+.stock-product-category {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.stock-product-status {
+  padding: 5px 7px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.stock-product-status.good {
+  background: var(--turquoise-light);
+  color: var(--ocean);
+}
+
+.stock-product-status.low {
+  background: #fff0ec;
+  color: #b94d42;
+}
+
+.stock-product-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 11px 0;
+  padding: 9px;
+  border-radius: 10px;
+  background: #f7faf9;
+}
+
+.stock-product-numbers div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stock-product-numbers span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.stock-product-numbers strong {
+  color: var(--ocean);
+  font-size: 12px;
+}
+
+.stock-product-supplier,
+.stock-order-card p {
+  margin: 7px 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.stock-product-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.stock-product-actions button {
+  min-height: 33px;
+  padding: 7px 9px;
+  border: none;
+  border-radius: 9px;
+  background: var(--turquoise-light);
+  color: var(--ocean);
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.stock-product-actions .stock-delete-button {
+  background: #fff0ec;
+  color: #b94d42;
+}
+
+/* Historique */
+.stock-history {
+  margin-top: 11px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #f6f9f8;
+}
+
+.stock-history > strong {
+  color: var(--ocean);
+  font-size: 11px;
+}
+
+.stock-history-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 10px;
+}
+
+.stock-history-item:last-child {
+  border-bottom: none;
+}
+
+.stock-history-item strong {
+  color: var(--ocean);
+}
+
+.stock-history-item small {
+  color: var(--muted);
+}
+
+/* Réapprovisionnement */
+.stock-order-card {
+  margin-bottom: 9px;
+  background: #fffaf7;
+  border-color: #f3e5dc;
+}
+
+.stock-order-quantity {
+  padding: 9px;
+  border-radius: 9px;
+  background: #fff0ec;
+  color: #9c4d42;
+  font-size: 10px;
+}
+
+.stock-order-quantity strong {
+  font-size: 12px;
+}
+
+.stock-empty {
+  padding: 20px 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stock-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  background: var(--turquoise-light);
+  border-radius: 12px;
+}
+
+.stock-success > span {
+  font-size: 24px;
+}
+
+.stock-success strong {
+  color: var(--ocean);
+}
+
+.stock-success p {
+  margin: 0;
+  font-size: 10px;
+}
+
+/* Chargement et erreurs */
+.stock-loading,
+.stock-error {
+  padding: 20px;
+  text-align: center;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+}
+
+.stock-loading span {
+  font-size: 26px;
+}
+
+.stock-error h3 {
+  color: #b94d42;
+}
+
+.stock-error button {
+  padding: 9px 14px;
+  border: none;
+  border-radius: 10px;
+  background: var(--ocean);
+  color: white;
+  font-weight: 700;
+}
+
+/* Adaptation iPhone */
+@media (max-width: 380px) {
+  .stock-header {
+    padding: 10px;
+  }
+
+  .stock-navigation {
+    gap: 5px;
+    padding: 5px;
+  }
+
+  .stock-navigation button {
+    font-size: 10px;
+    padding: 8px 4px;
+  }
+
+  .stock-panel {
+    padding: 11px;
+  }
+
+  .stock-product-actions button {
+    flex: 1 1 40%;
+  }
+}
