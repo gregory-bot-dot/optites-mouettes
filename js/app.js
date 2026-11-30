@@ -122,6 +122,8 @@
 
   window.PHARMACIE.render(moduleContent, establishment);
 
+} else if (moduleKey === "nettoyage" && window.NETTOYAGE) {
+  window.NETTOYAGE.render(moduleContent, establishment);
 } else {
 
   moduleContent.textContent =
