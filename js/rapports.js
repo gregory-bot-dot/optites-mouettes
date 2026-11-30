@@ -23,29 +23,31 @@
   }
 
   function localDate(date) {
-  if (!date) return "";
+    if (!date) return "";
 
-  const value = String(date);
+    const value = String(date);
 
-  // Les dates sans heure ne doivent pas changer de jour.
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return value;
+    // Les dates sans heure ne doivent pas changer de jour.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return value;
+    }
+
+    const d = new Date(date);
+
+    if (Number.isNaN(d.getTime())) return "";
+
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+
+    return `${y}-${m}-${day}`;
   }
-
-  const d = new Date(date);
-
-  if (Number.isNaN(d.getTime())) return "";
-
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-
-  return `${y}-${m}-${day}`;
-}
 
   function readStorage(key, fallback) {
     try {
-      return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback));
+      return JSON.parse(
+        localStorage.getItem(key) || JSON.stringify(fallback)
+      );
     } catch {
       return fallback;
     }
@@ -73,6 +75,7 @@
 
     link.href = url;
     link.download = filename;
+
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -84,6 +87,7 @@
     if (!date) return false;
 
     const day = localDate(date);
+
     return day >= start && day <= end;
   }
 
@@ -121,17 +125,25 @@
         <section class="welcome-card">
           <h3>📁 Choisir les données</h3>
 
-          <label><input type="checkbox" id="report-haccp" checked>
-            Hygiène & HACCP</label>
+          <label>
+            <input type="checkbox" id="report-haccp" checked>
+            Hygiène & HACCP
+          </label>
 
-          <label><input type="checkbox" id="report-stocks" checked>
-            Gestion des stocks</label>
+          <label>
+            <input type="checkbox" id="report-stocks" checked>
+            Gestion des stocks
+          </label>
 
-          <label><input type="checkbox" id="report-pharmacy" checked>
-            Pharmacie</label>
+          <label>
+            <input type="checkbox" id="report-pharmacy" checked>
+            Pharmacie
+          </label>
 
-          <label><input type="checkbox" id="report-cleaning" checked>
-            Nettoyage</label>
+          <label>
+            <input type="checkbox" id="report-cleaning" checked>
+            Nettoyage
+          </label>
         </section>
 
         <section class="welcome-card">
@@ -155,6 +167,7 @@
           <p>Les données HACCP sont récupérées depuis Firebase.</p>
           <p>Les données Stocks, Pharmacie et Nettoyage sont récupérées depuis le stockage de cet appareil.</p>
           <p>Les rapports sont générés pour l'établissement sélectionné.</p>
+          <p>Les inventaires affichent les quantités actuelles au moment de l'export.</p>
         </section>
 
       </div>
@@ -176,10 +189,15 @@
       if (periodSelect.value === "week") {
         const day = (now.getDay() + 6) % 7;
         const monday = new Date(now);
+
         monday.setDate(now.getDate() - day);
         start = localDate(monday);
+
       } else if (periodSelect.value === "month") {
-        start = localDate(new Date(now.getFullYear(), now.getMonth(), 1));
+        start = localDate(
+          new Date(now.getFullYear(), now.getMonth(), 1)
+        );
+
       } else {
         start = startInput.value;
         end = endInput.value;
@@ -206,35 +224,55 @@
     async function collectData() {
       const period = getPeriod();
 
-      if (!period.start || !period.end || period.start > period.end) {
+      if (
+        !period.start ||
+        !period.end ||
+        period.start > period.end
+      ) {
         throw new Error("Veuillez vérifier les dates du rapport.");
       }
 
       const result = {
-  establishment,
-  period,
-  haccp: [],
-  stocks: [],
-  stocksInventory: [],
-  pharmacy: [],
-  pharmacyInventory: [],
-  cleaning: []
-};
+        establishment,
+        period,
+        haccp: [],
+        stocks: [],
+        stocksInventory: [],
+        pharmacy: [],
+        pharmacyInventory: [],
+        cleaning: []
+      };
+
+      // ========================================
+      // GESTION DES STOCKS
+      // ========================================
+
       if ($("report-stocks").checked) {
         const products = readStorage(
-          STOCK_PREFIX + establishment, []
+          STOCK_PREFIX + establishment,
+          []
         );
-result.stocksInventory = products.map(product => ({
-  produit: product.name,
-  categorie: product.category,
-  quantite: product.quantity,
-  minimum: product.minimum,
-  unite: product.unit,
-  fournisseur: product.supplier
-}));
+
+        // Inventaire actuel
+        result.stocksInventory = products.map(product => ({
+          produit: product.name,
+          categorie: product.category,
+          quantite: product.quantity,
+          minimum: product.minimum,
+          unite: product.unit,
+          fournisseur: product.supplier
+        }));
+
+        // Mouvements sur la période
         products.forEach(product => {
           (product.movements || []).forEach(movement => {
-            if (inPeriod(movement.date, period.start, period.end)) {
+            if (
+              inPeriod(
+                movement.date,
+                period.start,
+                period.end
+              )
+            ) {
               result.stocks.push({
                 produit: product.name,
                 categorie: product.category,
@@ -249,22 +287,37 @@ result.stocksInventory = products.map(product => ({
         });
       }
 
+      // ========================================
+      // PHARMACIE
+      // ========================================
+
       if ($("report-pharmacy").checked) {
         const products = readStorage(
-          PHARMACY_PREFIX + establishment, []
+          PHARMACY_PREFIX + establishment,
+          []
         );
-result.pharmacyInventory = products.map(product => ({
-  produit: product.name,
-  categorie: product.category,
-  quantite: product.quantity,
-  minimum: product.minimum,
-  unite: product.unit,
-  fournisseur: product.supplier,
-  peremption: product.expiry
-}));
+
+        // Inventaire actuel
+        result.pharmacyInventory = products.map(product => ({
+          produit: product.name,
+          categorie: product.category,
+          quantite: product.quantity,
+          minimum: product.minimum,
+          unite: product.unit,
+          fournisseur: product.supplier,
+          peremption: product.expiry
+        }));
+
+        // Mouvements sur la période
         products.forEach(product => {
           (product.movements || []).forEach(movement => {
-            if (inPeriod(movement.date, period.start, period.end)) {
+            if (
+              inPeriod(
+                movement.date,
+                period.start,
+                period.end
+              )
+            ) {
               result.pharmacy.push({
                 produit: product.name,
                 categorie: product.category,
@@ -279,6 +332,10 @@ result.pharmacyInventory = products.map(product => ({
         });
       }
 
+      // ========================================
+      // NETTOYAGE
+      // ========================================
+
       if ($("report-cleaning").checked) {
         const data = readStorage(
           CLEANING_PREFIX + establishment,
@@ -286,7 +343,9 @@ result.pharmacyInventory = products.map(product => ({
         );
 
         result.cleaning = (data.history || [])
-          .filter(item => inPeriod(item.date, period.start, period.end))
+          .filter(item =>
+            inPeriod(item.date, period.start, period.end)
+          )
           .map(item => ({
             tache: item.name,
             zone: item.zone,
@@ -294,6 +353,10 @@ result.pharmacyInventory = products.map(product => ({
             personne: item.person
           }));
       }
+
+      // ========================================
+      // HYGIÈNE ET HACCP
+      // ========================================
 
       if ($("report-haccp").checked) {
         if (!window.db) {
@@ -310,7 +373,15 @@ result.pharmacyInventory = products.map(product => ({
         snapshot.forEach(doc => {
           const record = doc.data();
 
-          if (!inPeriod(record.ts, period.start, period.end)) return;
+          if (
+            !inPeriod(
+              record.ts,
+              period.start,
+              period.end
+            )
+          ) {
+            return;
+          }
 
           result.haccp.push({
             type: record.type || "",
@@ -332,6 +403,10 @@ result.pharmacyInventory = products.map(product => ({
       return result;
     }
 
+    // ========================================
+    // CONSTRUCTION DES DONNÉES À EXPORTER
+    // ========================================
+
     function buildRows(data) {
       const rows = [
         ["RAPPORT O P'TITES MOUETTES"],
@@ -341,8 +416,13 @@ result.pharmacyInventory = products.map(product => ({
         []
       ];
 
+      // ========================================
+      // HACCP
+      // ========================================
+
       if ($("report-haccp").checked) {
         rows.push(["HYGIÈNE ET HACCP"]);
+
         rows.push([
           "Type", "Équipement", "Produit", "Fournisseur",
           "Température", "Quantité", "Lot", "DLC/DDM",
@@ -351,63 +431,168 @@ result.pharmacyInventory = products.map(product => ({
 
         data.haccp.forEach(item => {
           rows.push([
-            item.type, item.equipement, item.produit,
-            item.fournisseur, item.temperature, item.quantite,
-            item.lot, item.date_limite, item.operateur,
-            item.anomalie, item.action_corrective, item.date
+            item.type,
+            item.equipement,
+            item.produit,
+            item.fournisseur,
+            item.temperature,
+            item.quantite,
+            item.lot,
+            item.date_limite,
+            item.operateur,
+            item.anomalie,
+            item.action_corrective,
+            item.date
           ]);
         });
 
         rows.push([]);
       }
 
+      // ========================================
+      // STOCKS
+      // ========================================
+
       if ($("report-stocks").checked) {
         rows.push(["GESTION DES STOCKS"]);
+
+        rows.push(["INVENTAIRE ACTUEL"]);
+
         rows.push([
-          "Produit", "Catégorie", "Mouvement",
-          "Quantité", "Stock après mouvement", "Unité", "Date"
+          "Produit",
+          "Catégorie",
+          "Quantité disponible",
+          "Stock minimum",
+          "Unité",
+          "Fournisseur"
+        ]);
+
+        data.stocksInventory.forEach(item => {
+          rows.push([
+            item.produit,
+            item.categorie,
+            item.quantite,
+            item.minimum,
+            item.unite,
+            item.fournisseur
+          ]);
+        });
+
+        rows.push(["MOUVEMENTS SUR LA PÉRIODE"]);
+
+        rows.push([
+          "Produit",
+          "Catégorie",
+          "Mouvement",
+          "Quantité",
+          "Stock après mouvement",
+          "Unité",
+          "Date"
         ]);
 
         data.stocks.forEach(item => {
           rows.push([
-            item.produit, item.categorie, item.type,
-            item.quantite, item.stock_apres, item.unite, item.date
+            item.produit,
+            item.categorie,
+            item.type,
+            item.quantite,
+            item.stock_apres,
+            item.unite,
+            item.date
           ]);
         });
 
         rows.push([]);
       }
 
+      // ========================================
+      // PHARMACIE
+      // ========================================
+
       if ($("report-pharmacy").checked) {
         rows.push(["PHARMACIE"]);
+
+        rows.push(["INVENTAIRE ACTUEL"]);
+
         rows.push([
-          "Produit", "Catégorie", "Mouvement",
-          "Quantité", "Stock après mouvement", "Unité", "Date"
+          "Produit",
+          "Catégorie",
+          "Quantité disponible",
+          "Stock minimum",
+          "Unité",
+          "Fournisseur",
+          "Péremption"
+        ]);
+
+        data.pharmacyInventory.forEach(item => {
+          rows.push([
+            item.produit,
+            item.categorie,
+            item.quantite,
+            item.minimum,
+            item.unite,
+            item.fournisseur,
+            item.peremption
+          ]);
+        });
+
+        rows.push(["MOUVEMENTS SUR LA PÉRIODE"]);
+
+        rows.push([
+          "Produit",
+          "Catégorie",
+          "Mouvement",
+          "Quantité",
+          "Stock après mouvement",
+          "Unité",
+          "Date"
         ]);
 
         data.pharmacy.forEach(item => {
           rows.push([
-            item.produit, item.categorie, item.type,
-            item.quantite, item.stock_apres, item.unite, item.date
+            item.produit,
+            item.categorie,
+            item.type,
+            item.quantite,
+            item.stock_apres,
+            item.unite,
+            item.date
           ]);
         });
 
         rows.push([]);
       }
 
+      // ========================================
+      // NETTOYAGE
+      // ========================================
+
       if ($("report-cleaning").checked) {
         rows.push(["NETTOYAGE"]);
-        rows.push(["Tâche", "Zone", "Date", "Personne"]);
+
+        rows.push([
+          "Tâche",
+          "Zone",
+          "Date",
+          "Personne"
+        ]);
 
         data.cleaning.forEach(item => {
           rows.push([
-            item.tache, item.zone, item.date, item.personne
+            item.tache,
+            item.zone,
+            item.date,
+            item.personne
           ]);
         });
       }
 
       return rows;
     }
+
+    // ========================================
+    // EXPORT PDF
+    // ========================================
 
     function exportPDF(data) {
       const rows = buildRows(data);
@@ -417,55 +602,97 @@ result.pharmacyInventory = products.map(product => ({
         <html lang="fr">
         <head>
           <meta charset="utf-8">
+
           <title>Rapport ${escapeHTML(establishment)}</title>
+
           <style>
             body {
               font-family: Arial, sans-serif;
               padding: 25px;
               color: #263b40;
             }
-            h1 { color: #287c85; }
+
+            h1 {
+              color: #287c85;
+            }
+
             h2 {
               margin-top: 28px;
               color: #287c85;
               border-bottom: 1px solid #ddd;
               padding-bottom: 7px;
             }
+
             table {
               width: 100%;
               border-collapse: collapse;
               margin-bottom: 20px;
               font-size: 10px;
             }
+
             th, td {
               border: 1px solid #ddd;
               padding: 6px;
               text-align: left;
               overflow-wrap: anywhere;
             }
-            th { background: #eaf7f8; }
+
+            th {
+              background: #eaf7f8;
+            }
+
             @media print {
-              button { display: none; }
-              body { padding: 0; }
+              button {
+                display: none;
+              }
+
+              body {
+                padding: 0;
+              }
             }
           </style>
         </head>
+
         <body>
           <h1>O P'tites Mouettes</h1>
-          <p><strong>Établissement :</strong> ${escapeHTML(establishment)}</p>
-          <p><strong>Période :</strong> ${escapeHTML(data.period.start)} au ${escapeHTML(data.period.end)}</p>
+
+          <p>
+            <strong>Établissement :</strong>
+            ${escapeHTML(establishment)}
+          </p>
+
+          <p>
+            <strong>Période :</strong>
+            ${escapeHTML(data.period.start)}
+            au
+            ${escapeHTML(data.period.end)}
+          </p>
+
           ${rowsToHTML(rows)}
-          <button onclick="window.print()">Imprimer ou enregistrer en PDF</button>
+
+          <button onclick="window.print()">
+            Imprimer ou enregistrer en PDF
+          </button>
         </body>
         </html>
       `;
 
-      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const blob = new Blob(
+        [html],
+        { type: "text/html;charset=utf-8" }
+      );
+
       const url = URL.createObjectURL(blob);
+
       window.open(url, "_blank");
+
       message.textContent =
         "Le rapport est prêt. Choisissez Imprimer puis Enregistrer en PDF.";
     }
+
+    // ========================================
+    // TRANSFORMATION DES LIGNES EN HTML
+    // ========================================
 
     function rowsToHTML(rows) {
       let html = "";
@@ -473,57 +700,87 @@ result.pharmacyInventory = products.map(product => ({
 
       rows.forEach(row => {
         if (!row.length) {
-          if (tableOpen) html += "</tbody></table>";
+          if (tableOpen) {
+            html += "</tbody></table>";
+          }
+
           tableOpen = false;
           return;
         }
 
         if (row.length === 1) {
-          if (tableOpen) html += "</tbody></table>";
+          if (tableOpen) {
+            html += "</tbody></table>";
+          }
+
           tableOpen = false;
+
           html += `<h2>${escapeHTML(row[0])}</h2>`;
           return;
         }
 
         if (!tableOpen) {
           html += "<table><thead><tr>";
+
           row.forEach(cell => {
             html += `<th>${escapeHTML(cell)}</th>`;
           });
+
           html += "</tr></thead><tbody>";
           tableOpen = true;
+
         } else {
           html += "<tr>";
+
           row.forEach(cell => {
             html += `<td>${escapeHTML(cell)}</td>`;
           });
+
           html += "</tr>";
         }
       });
 
-      if (tableOpen) html += "</tbody></table>";
+      if (tableOpen) {
+        html += "</tbody></table>";
+      }
+
       return html;
     }
+
+    // ========================================
+    // BOUTON EXPORT CSV
+    // ========================================
 
     $("report-csv").addEventListener("click", async () => {
       try {
         message.textContent = "Préparation du rapport...";
+
         const data = await collectData();
+
         downloadCSV(
           `rapport-${establishment}-${data.period.start}-${data.period.end}.csv`,
           buildRows(data)
         );
+
         message.textContent = "✅ Rapport CSV téléchargé.";
+
       } catch (error) {
         message.textContent = "❌ " + error.message;
       }
     });
 
+    // ========================================
+    // BOUTON EXPORT PDF
+    // ========================================
+
     $("report-pdf").addEventListener("click", async () => {
       try {
         message.textContent = "Préparation du rapport...";
+
         const data = await collectData();
+
         exportPDF(data);
+
       } catch (error) {
         message.textContent = "❌ " + error.message;
       }
