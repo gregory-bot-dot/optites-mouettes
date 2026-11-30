@@ -51,11 +51,7 @@
   icon: "🧹",
   description: "Planning et suivi des tâches d'entretien."
 },
-    equipe: {
-      title: "Équipe",
-      icon: "👥",
-      description: "Organisation et informations."
-    },
+    
     rapports: {
   title: "Rapports",
   icon: "📊",
