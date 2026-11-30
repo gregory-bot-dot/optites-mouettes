@@ -7,166 +7,51 @@
 
   <title>O P'tites Mouettes</title>
 
-  <meta name="theme-color" content="#eaf7f8">
+  <meta name="theme-color" content="#f3faf8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="O P'tites Mouettes">
 
-  <!-- ICÔNE DU NAVIGATEUR -->
   <link
     rel="icon"
     type="image/jpeg"
     href="https://raw.githubusercontent.com/gregory-bot-dot/optites-mouettes/main/logo-op-tites-mouettes.png.jpg">
 
-  <!-- ICÔNE IPHONE / ÉCRAN D'ACCUEIL -->
   <link
     rel="apple-touch-icon"
     href="https://raw.githubusercontent.com/gregory-bot-dot/optites-mouettes/main/logo-op-tites-mouettes.png.jpg">
 
-  <link rel="stylesheet" href="css/style.css?v=2">
-
-  <style>
-    [hidden] { display: none !important; }
-
-    .auth-main {
-      max-width: 760px;
-      min-height: calc(100vh - 90px);
-      margin: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .login-panel {
-      width: 100%;
-      max-width: 430px;
-      padding: 30px 24px;
-      background: white;
-      border: 1px solid var(--line);
-      border-radius: 26px;
-      box-shadow: 0 12px 35px #28515b12;
-      text-align: center;
-    }
-
-    .login-brand {
-      width: 82px;
-      height: 82px;
-      margin: 0 auto 17px;
-      display: block;
-    }
-
-    .login-panel h1 {
-      margin: 0;
-      font-size: 29px;
-      font-weight: 900;
-    }
-
-    .login-intro {
-      margin: 10px 0 25px;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    #login-form {
-      display: flex;
-      flex-direction: column;
-      text-align: left;
-      gap: 9px;
-    }
-
-    #login-form label {
-      margin-top: 7px;
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    #login-form input {
-      width: 100%;
-      min-height: 51px;
-      padding: 0 15px;
-      border: 1px solid var(--line);
-      border-radius: 13px;
-      background: #fbfdfd;
-      color: var(--ink);
-      font: inherit;
-      font-size: 15px;
-    }
-
-    #login-form input:focus {
-      border-color: var(--coral);
-      outline: 2px solid #ef7c7120;
-    }
-
-    .login-button {
-      min-height: 52px;
-      margin-top: 15px;
-      border: 0;
-      border-radius: 14px;
-      background: var(--coral);
-      color: white;
-      font: inherit;
-      font-size: 15px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .login-button:disabled {
-      opacity: .65;
-    }
-
-    .login-error {
-      margin: 16px 0 0;
-      padding: 11px 13px;
-      border-radius: 12px;
-      background: #fff0ee;
-      color: #b64238;
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .login-security {
-      margin: 20px 0 0;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .logout-button {
-      display: block;
-      margin: 20px auto;
-      padding: 10px 18px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: white;
-      color: var(--muted);
-      font: inherit;
-      font-size: 13px;
-      font-weight: 800;
-    }
-  </style>
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 
 <body>
 
   <main class="auth-main">
 
-    <!-- CONNEXION -->
+    <!-- =================================
+         CONNEXION
+    ================================== -->
+
     <section id="login-screen" class="login-panel">
 
-      <img class="brand-logo login-brand"
+      <img
+        class="brand-logo login-brand"
         src="https://raw.githubusercontent.com/gregory-bot-dot/optites-mouettes/main/logo-op-tites-mouettes.png.jpg"
         alt="Logo O P'tites Mouettes">
 
-      <p class="eyebrow">Bienvenue dans</p>
+      <p class="eyebrow">Bienvenue dans votre espace</p>
+
       <h1>O P'tites Mouettes</h1>
 
       <p class="login-intro">
-        Veuillez vous identifier pour accéder à votre espace de travail.
+        Votre espace de gestion au quotidien.
+        Connectez-vous pour continuer.
       </p>
 
       <form id="login-form">
 
         <label for="loginEmail">Adresse e-mail</label>
+
         <input
           id="loginEmail"
           name="email"
@@ -177,6 +62,7 @@
           required>
 
         <label for="loginPassword">Mot de passe</label>
+
         <input
           id="loginPassword"
           name="password"
@@ -185,190 +71,344 @@
           autocomplete="current-password"
           required>
 
-        <button id="login-button" class="login-button" type="submit">
+        <button
+          id="login-button"
+          class="login-button"
+          type="submit">
           Se connecter
         </button>
 
       </form>
 
-      <p id="login-error" class="login-error" role="alert" hidden></p>
+      <p
+        id="login-error"
+        class="login-error"
+        role="alert"
+        hidden>
+      </p>
 
-      <p class="login-security">🔒 Connexion sécurisée</p>
+      <p class="login-security">
+        🔒 Connexion sécurisée
+      </p>
 
     </section>
 
-    <!-- CHOIX DE L'ÉTABLISSEMENT -->
+
+    <!-- =================================
+         CHOIX DE L'ÉTABLISSEMENT
+    ================================== -->
+
     <section id="establishment-screen" hidden>
 
       <header class="app-header">
 
-        <img class="brand-logo"
+        <img
+          class="brand-logo"
           src="https://raw.githubusercontent.com/gregory-bot-dot/optites-mouettes/main/logo-op-tites-mouettes.png.jpg"
           alt="Logo O P'tites Mouettes">
 
         <div>
-          <p class="eyebrow">Bienvenue dans</p>
+          <p class="eyebrow">Votre espace professionnel</p>
           <h1>O P'tites Mouettes</h1>
-          <p class="subtitle">L'espace de gestion de vos crèches</p>
+          <p class="subtitle">La gestion de vos établissements</p>
         </div>
 
       </header>
 
       <section class="welcome-card">
+
         <span class="welcome-icon">🌊</span>
-        <h2>Ravi de vous retrouver !</h2>
-        <p>Votre connexion est établie. Choisissez votre établissement.</p>
+
+        <h2>Bienvenue !</h2>
+
+        <p>
+          Retrouvez votre espace de gestion et choisissez
+          l'établissement sur lequel vous souhaitez travailler.
+        </p>
 
         <div class="status">
           <span class="status-dot"></span>
           Connexion sécurisée
         </div>
+
       </section>
 
       <section class="section-heading">
-        <div>
-          <p class="eyebrow">NOS ESPACES</p>
-          <h2>Choisir une crèche</h2>
-        </div>
+
+        <p class="eyebrow">VOS ÉTABLISSEMENTS</p>
+
+        <h2>Choisir une crèche</h2>
+
       </section>
 
       <div class="establishment-grid">
 
-        <button class="establishment-card"
+        <button
+          class="establishment-card"
+          type="button"
           data-establishment="Douarnenez"
           aria-pressed="false">
+
           <span class="place-icon">🌊</span>
+
           <strong>Douarnenez</strong>
-          <small>Espace de gestion</small>
+
+          <small>Accéder à l'établissement</small>
+
           <span class="card-arrow">→</span>
+
         </button>
 
-        <button class="establishment-card"
+        <button
+          class="establishment-card"
+          type="button"
           data-establishment="Concarneau"
           aria-pressed="false">
+
           <span class="place-icon">⛵</span>
+
           <strong>Concarneau</strong>
-          <small>Espace de gestion</small>
+
+          <small>Accéder à l'établissement</small>
+
           <span class="card-arrow">→</span>
+
         </button>
 
       </div>
 
-      <p id="selection-message" class="selection-message" aria-live="polite">
-        Sélectionne un établissement pour commencer.
+      <p
+        id="selection-message"
+        class="selection-message"
+        aria-live="polite">
+        Sélectionnez un établissement pour commencer.
       </p>
 
-      <button id="logout-button" class="logout-button" type="button">
+      <button
+        id="logout-button"
+        class="logout-button"
+        type="button">
         Se déconnecter
       </button>
 
     </section>
 
-    <!-- TABLEAU DE BORD -->
+
+    <!-- =================================
+         TABLEAU DE BORD
+    ================================== -->
+
     <section id="dashboard-screen" hidden>
 
       <header class="app-header">
-        <img class="brand-logo"
+
+        <img
+          class="brand-logo"
           src="https://raw.githubusercontent.com/gregory-bot-dot/optites-mouettes/main/logo-op-tites-mouettes.png.jpg"
           alt="Logo O P'tites Mouettes">
 
         <div>
           <p class="eyebrow">Votre espace professionnel</p>
           <h1>O P'tites Mouettes</h1>
-          <p id="dashboard-establishment" class="subtitle"></p>
+          <p
+            id="dashboard-establishment"
+            class="subtitle">
+          </p>
         </div>
+
       </header>
 
       <section class="welcome-card">
-        <span class="welcome-icon">🌊</span>
-        <h2>Bonjour et bienvenue !</h2>
-        <p>Retrouvez ici tous les outils nécessaires à la gestion quotidienne de votre établissement.</p>
+
+        <span class="welcome-icon">🐚</span>
+
+        <h2>Bienvenue dans votre espace !</h2>
+
+        <p>
+          Tous vos outils de gestion sont réunis ici.
+          Sélectionnez un espace pour accéder à ses fonctionnalités.
+        </p>
+
         <div class="status">
           <span class="status-dot"></span>
           Espace sécurisé
         </div>
+
       </section>
 
       <section class="section-heading">
-        <div>
-          <p class="eyebrow">VOTRE QUOTIDIEN</p>
-          <h2>Les espaces de gestion</h2>
-        </div>
+
+        <p class="eyebrow">VOTRE QUOTIDIEN</p>
+
+        <h2>Les espaces de gestion</h2>
+
       </section>
 
       <div class="dashboard-grid">
 
-        <button class="dashboard-card" type="button" data-module="haccp">
+        <!-- HYGIÈNE HACCP -->
+
+        <button
+          class="dashboard-card"
+          type="button"
+          data-module="haccp">
+
           <span class="dashboard-icon">🌡️</span>
+
           <strong>Hygiène & HACCP</strong>
-          <small>Températures, plats témoins et contrôles</small>
+
+          <small>
+            Températures, réceptions et contrôles alimentaires
+          </small>
+
         </button>
 
-        <button class="dashboard-card" type="button" data-module="stocks">
+        <!-- STOCKS -->
+
+        <button
+          class="dashboard-card"
+          type="button"
+          data-module="stocks">
+
           <span class="dashboard-icon">📦</span>
+
           <strong>Gestion des stocks</strong>
-          <small>Alimentation, couches et fournitures</small>
+
+          <small>
+            Produits, quantités et mouvements de stock
+          </small>
+
         </button>
 
-        <button class="dashboard-card" type="button" data-module="pharmacie">
+        <!-- PHARMACIE -->
+
+        <button
+          class="dashboard-card"
+          type="button"
+          data-module="pharmacie">
+
           <span class="dashboard-icon">💊</span>
+
           <strong>Pharmacie</strong>
-          <small>Inventaire, stocks et péremptions</small>
+
+          <small>
+            Inventaire, fournisseurs et dates de péremption
+          </small>
+
         </button>
 
-        <button class="dashboard-card" type="button" data-module="nettoyage">
+        <!-- NETTOYAGE -->
+
+        <button
+          class="dashboard-card"
+          type="button"
+          data-module="nettoyage">
+
           <span class="dashboard-icon">🧹</span>
+
           <strong>Nettoyage</strong>
-          <small>Planning, tâches et historique</small>
+
+          <small>
+            Planning, entretien et suivi des tâches
+          </small>
+
         </button>
 
-        <button class="dashboard-card" type="button" data-module="rapports">
+        <!-- RAPPORTS -->
+
+        <button
+          class="dashboard-card"
+          type="button"
+          data-module="rapports">
+
           <span class="dashboard-icon">📊</span>
+
           <strong>Rapports</strong>
-          <small>Documents et historiques</small>
+
+          <small>
+            Historiques et exports PDF et CSV
+          </small>
+
         </button>
 
-        <button class="module-card" data-module="sauvegarde">
-          <span class="module-icon">💾</span>
-          <span class="module-title">Sauvegarde</span>
-          <span class="module-description">
-            Export et protection des données.
-          </span>
+        <!-- SAUVEGARDE -->
+
+        <button
+          class="dashboard-card"
+          type="button"
+          data-module="sauvegarde">
+
+          <span class="dashboard-icon">💾</span>
+
+          <strong>Sauvegarde</strong>
+
+          <small>
+            Export et protection de vos données
+          </small>
+
         </button>
 
       </div>
 
-      <button id="back-establishments" class="logout-button" type="button">
-        Changer d'établissement
+      <button
+        id="back-establishments"
+        class="logout-button"
+        type="button">
+        ⇄ Changer d'établissement
       </button>
 
     </section>
 
-    <!-- ÉCRAN DES MODULES -->
+
+    <!-- =================================
+         ÉCRAN DES MODULES
+    ================================== -->
+
     <section id="module-screen" hidden>
 
       <header class="app-header">
-        <img class="brand-logo"
+
+        <img
+          class="brand-logo"
           src="https://raw.githubusercontent.com/gregory-bot-dot/optites-mouettes/main/logo-op-tites-mouettes.png.jpg"
           alt="Logo O P'tites Mouettes">
 
         <div>
           <p class="eyebrow">Votre espace professionnel</p>
+
           <h1 id="module-title">Module</h1>
-          <p id="module-establishment" class="subtitle"></p>
+
+          <p
+            id="module-establishment"
+            class="subtitle">
+          </p>
         </div>
+
       </header>
 
       <section class="welcome-card">
-        <span id="module-icon" class="welcome-icon">🌊</span>
+
+        <span
+          id="module-icon"
+          class="welcome-icon">
+          🌊
+        </span>
+
         <h2 id="module-heading">Bienvenue</h2>
-        <p id="module-description">Votre espace de gestion.</p>
+
+        <p id="module-description">
+          Votre espace de gestion.
+        </p>
+
       </section>
 
       <div id="module-content"></div>
 
-      <button id="back-dashboard" class="logout-button" type="button">
-        ← Retour au tableau de bord
+      <button
+        id="back-dashboard"
+        class="logout-button"
+        type="button">
+        ← Retour aux espaces de gestion
       </button>
 
     </section>
@@ -376,21 +416,41 @@
   </main>
 
   <footer>
-    O P'tites Mouettes <span>•</span> Votre espace professionnel
+    O P'tites Mouettes
+    <span>•</span>
+    Votre espace professionnel
   </footer>
 
-  <!-- Firebase -->
+
+  <!-- =================================
+       FIREBASE
+  ================================== -->
+
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
+
+  <!-- =================================
+       APPLICATION ET MODULES
+  ================================== -->
+
   <script src="js/firebase.js"></script>
+
   <script src="js/haccp.js"></script>
+
   <script src="js/stocks.js"></script>
+
   <script src="js/pharmacie.js"></script>
+
   <script src="js/nettoyage.js"></script>
+
   <script src="js/rapports.js"></script>
+
   <script src="js/sauvegarde.js"></script>
+
   <script src="js/app.js"></script>
 
 </body>
