@@ -708,3 +708,200 @@ footer span {
     transition-duration: .01ms !important;
   }
 }
+
+/* ========================================
+   RITUEL DU JOUR — CITATION ET ACTIVITÉ
+======================================== */
+
+.daily-ritual {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 0 0 22px;
+}
+
+.daily-quote-card,
+.daily-activity-card {
+  min-width: 0;
+  padding: 16px 17px;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 5px 18px rgba(27,73,82,.055);
+}
+
+.daily-quote-card {
+  background: linear-gradient(120deg, #e7f5f2, #f3faf9);
+  border-color: #d9ece7;
+}
+
+.daily-ritual-eyebrow {
+  margin: 0 0 8px;
+  color: var(--ocean);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.daily-quote-text {
+  margin: 0;
+  color: var(--ocean-dark);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.daily-activity-title {
+  margin: 0 0 5px;
+  color: var(--ocean);
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.daily-activity-summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.daily-activity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.activity-primary-button,
+.activity-regenerate-button {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--ocean), #28788a);
+  color: white;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.activity-options {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.activity-options h4 {
+  margin: 0 0 12px;
+  color: var(--ocean);
+  font-size: 14px;
+}
+
+.activity-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 11px;
+}
+
+.activity-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--ocean);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.activity-field input,
+.activity-field select {
+  width: 100%;
+  min-height: 43px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fbfdfc;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.activity-form button[type="submit"] {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--coral);
+  color: white;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.activity-status {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.activity-generated {
+  padding: 15px;
+  margin-top: 14px;
+  border: 1px solid #dceee9;
+  border-radius: 15px;
+  background: #f7fbfa;
+}
+
+.activity-generated-title {
+  margin: 0 0 13px;
+  color: var(--ocean);
+  font-size: 17px;
+}
+
+.activity-detail-section {
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+
+.activity-detail-section h4 {
+  margin: 0 0 7px;
+  color: var(--ocean);
+  font-size: 13px;
+}
+
+.activity-detail-section p,
+.activity-detail-section li {
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.activity-detail-section p {
+  margin: 0;
+}
+
+.activity-detail-section ul {
+  padding-left: 19px;
+  margin: 0;
+}
+
+.activity-detail-section li {
+  margin-bottom: 5px;
+}
+
+@media (min-width: 700px) {
+  .daily-ritual {
+    grid-template-columns: .85fr 1.4fr;
+    align-items: stretch;
+  }
+
+  .activity-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .activity-form button[type="submit"] {
+    grid-column: 1 / -1;
+  }
+}
