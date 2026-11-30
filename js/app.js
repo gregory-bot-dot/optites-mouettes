@@ -47,10 +47,10 @@
   description: "Gestion des produits, stocks et péremptions."
 },
     nettoyage: {
-      title: "Nettoyage",
-      icon: "🧽",
-      description: "Entretien et suivi des tâches."
-    },
+  title: "Nettoyage",
+  icon: "🧹",
+  description: "Planning et suivi des tâches d'entretien."
+},
     equipe: {
       title: "Équipe",
       icon: "👥",
