@@ -4,16 +4,20 @@
 // ========================================
 // O P'TITES MOUETTES
 // MODULE STOCKS
-// Mémoire produits et fournisseurs
+// Synchronisation Firebase / Firestore
 // ========================================
 
 (() => {
   const STORAGE_PREFIX = "creche_stocks_";
+  const COLLECTION = "stocks";
 
   function render(container, establishment) {
     const storageKey = STORAGE_PREFIX + establishment;
 
     let products = [];
+    let saveQueue = Promise.resolve();
+    let cloudErrorShown = false;
+    let cloudReady = false;
 
     try {
       products = JSON.parse(localStorage.getItem(storageKey) || "[]");
@@ -25,12 +29,15 @@
       products = [];
     }
 
-    function save() {
-      localStorage.setItem(storageKey, JSON.stringify(products));
-    }
+    container.innerHTML = `
+      <section class="welcome-card">
+        <h2>📦 Gestion des stocks</h2>
+        <p>Chargement des données...</p>
+      </section>
+    `;
 
     function escapeHTML(value) {
-      return String(value).replace(/[&<>"']/g, char => ({
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
@@ -46,6 +53,137 @@
       });
     }
 
+    function unique(values) {
+      return [...new Set(values.filter(Boolean))];
+    }
+
+    function productKey(p) {
+      return [
+        String(p.name || "").trim().toLowerCase(),
+        String(p.category || "").trim().toLowerCase(),
+        String(p.unit || "").trim().toLowerCase()
+      ].join("|");
+    }
+
+    function normalizeProducts(list) {
+      if (!Array.isArray(list)) return [];
+
+      return list.map(p => ({
+        ...p,
+        quantity: Number(p.quantity) || 0,
+        minimum: Number(p.minimum) || 0,
+        movements: Array.isArray(p.movements) ? p.movements : []
+      }));
+    }
+
+    // ========================================
+    // CHARGEMENT ET PREMIÈRE SYNCHRONISATION
+    // ========================================
+
+    async function loadCloudData() {
+      if (!window.db) {
+        throw new Error("Firebase Firestore indisponible.");
+      }
+
+      if (!window.auth || !window.auth.currentUser) {
+        throw new Error("Utilisateur non connecté.");
+      }
+
+      const ref = window.db
+        .collection(COLLECTION)
+        .doc(establishment);
+
+      const localProducts = normalizeProducts(products);
+
+      const result = await window.db.runTransaction(async transaction => {
+        const snapshot = await transaction.get(ref);
+
+        if (!snapshot.exists) {
+          transaction.set(ref, {
+            establishment,
+            products: localProducts,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          return localProducts;
+        }
+
+        const cloudProducts = normalizeProducts(
+          snapshot.data().products
+        );
+
+        // Récupération des éventuels produits locaux
+        // absents du document cloud.
+        const existingKeys = new Set(
+          cloudProducts.map(productKey)
+        );
+
+        const missingLocalProducts = localProducts.filter(p => {
+          const key = productKey(p);
+
+          if (existingKeys.has(key)) return false;
+
+          existingKeys.add(key);
+          return true;
+        });
+
+        if (missingLocalProducts.length) {
+          const merged = [
+            ...cloudProducts,
+            ...missingLocalProducts
+          ];
+
+          transaction.set(ref, {
+            establishment,
+            products: merged,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          return merged;
+        }
+
+        return cloudProducts;
+      });
+
+      products = normalizeProducts(result);
+      localStorage.setItem(storageKey, JSON.stringify(products));
+      cloudReady = true;
+    }
+
+    // ========================================
+    // SAUVEGARDE LOCALE ET CLOUD
+    // ========================================
+
+    function save() {
+      localStorage.setItem(storageKey, JSON.stringify(products));
+
+      if (!cloudReady) return;
+
+      const snapshot = JSON.parse(JSON.stringify(products));
+
+      saveQueue = saveQueue.then(async () => {
+        await window.db
+          .collection(COLLECTION)
+          .doc(establishment)
+          .set({
+            establishment,
+            products: snapshot,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+      }).catch(error => {
+        console.error("Erreur synchronisation stocks :", error);
+
+        if (!cloudErrorShown) {
+          cloudErrorShown = true;
+          alert(
+            "La sauvegarde locale est effectuée, mais la synchronisation Firebase a échoué. Vérifie ta connexion Internet."
+          );
+        }
+      });
+
+      return saveQueue;
+    }
+
     function getAlerts() {
       return products.filter(p => p.quantity <= p.minimum);
     }
@@ -57,9 +195,9 @@
       );
     }
 
-    function unique(values) {
-      return [...new Set(values.filter(Boolean))];
-    }
+    // ========================================
+    // AFFICHAGE
+    // ========================================
 
     function display() {
       const categories = [
@@ -71,7 +209,6 @@
       ];
 
       const alerts = getAlerts();
-
       const knownProducts = unique(products.map(p => p.name));
       const knownSuppliers = unique(products.map(p => p.supplier));
 
@@ -80,6 +217,7 @@
           <h2>📦 Gestion des stocks</h2>
           <p>Suivi des produits et des quantités disponibles.</p>
           <p><strong>Établissement : ${escapeHTML(establishment)}</strong></p>
+          <p id="stock-sync-status">☁️ Synchronisation Firebase activée</p>
         </section>
 
         <section class="welcome-card">
@@ -115,6 +253,7 @@
             <label>Nom du produit</label>
             <input id="stock-name" list="known-products"
               required placeholder="Ex : Couches taille 4">
+
             <datalist id="known-products">
               ${knownProducts.map(p =>
                 `<option value="${escapeHTML(p)}"></option>`
@@ -143,6 +282,7 @@
             <label>Fournisseur</label>
             <input id="stock-supplier" list="known-suppliers"
               placeholder="Nom du fournisseur">
+
             <datalist id="known-suppliers">
               ${knownSuppliers.map(s =>
                 `<option value="${escapeHTML(s)}"></option>`
@@ -163,11 +303,14 @@
                   <article style="border-bottom:1px solid #ddd;padding:12px 0;">
                     <strong>${escapeHTML(p.name)}</strong>
                     <p>${escapeHTML(p.category)}</p>
+
                     <p>Disponible :
                       <strong>${p.quantity} ${escapeHTML(p.unit)}</strong>
                     </p>
+
                     <p>Stock minimum : ${p.minimum} ${escapeHTML(p.unit)}</p>
                     <p>Fournisseur : ${escapeHTML(p.supplier || "Non renseigné")}</p>
+
                     <p>${p.quantity <= p.minimum
                       ? "⚠️ Stock faible"
                       : "✅ Stock suffisant"}</p>
@@ -179,7 +322,9 @@
 
                     <div id="history-${index}" hidden
                       style="margin-top:12px;padding:10px;background:#f5f5f5;border-radius:8px;">
+
                       <strong>Historique des mouvements</strong>
+
                       ${
                         p.movements.length
                           ? [...p.movements].reverse().map(m => `
@@ -227,7 +372,9 @@
 
         const name = nameInput.value.trim();
         const category = categoryInput.value;
-        const quantity = Number(container.querySelector("#stock-quantity").value);
+        const quantity = Number(
+          container.querySelector("#stock-quantity").value
+        );
         const minimum = Number(minimumInput.value);
         const unit = unitInput.value.trim();
         const supplier = supplierInput.value.trim();
@@ -293,12 +440,18 @@
       });
     }
 
+    // ========================================
+    // ENTRÉES ET SORTIES
+    // ========================================
+
     function moveStock(index, type) {
       const product = products[index];
       if (!product) return;
 
       const quantity = Number(prompt(
-        type === "entry" ? "Quantité reçue :" : "Quantité utilisée ou sortie :"
+        type === "entry"
+          ? "Quantité reçue :"
+          : "Quantité utilisée ou sortie :"
       ));
 
       if (!Number.isFinite(quantity) || quantity <= 0) return;
@@ -308,7 +461,9 @@
         return;
       }
 
-      product.quantity += type === "entry" ? quantity : -quantity;
+      product.quantity += type === "entry"
+        ? quantity
+        : -quantity;
 
       product.movements.push({
         type,
@@ -321,8 +476,26 @@
       display();
     }
 
-    save();
-    display();
+    // ========================================
+    // DÉMARRAGE
+    // ========================================
+
+    loadCloudData()
+      .then(() => {
+        display();
+      })
+      .catch(error => {
+        console.error("Chargement Firebase stocks :", error);
+
+        container.innerHTML = `
+          <section class="welcome-card">
+            <h2>⚠️ Synchronisation impossible</h2>
+            <p>Les données du module Stocks n'ont pas pu être chargées depuis Firebase.</p>
+            <p>Vérifie ta connexion Internet puis recharge le module.</p>
+            <p>Les anciennes données locales sont conservées.</p>
+          </section>
+        `;
+      });
   }
 
   window.STOCKS = { render };
