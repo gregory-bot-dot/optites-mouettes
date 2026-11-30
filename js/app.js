@@ -15,6 +15,7 @@
 
   const selectionMessage = document.getElementById("selection-message");
   const dashboardEstablishment = document.getElementById("dashboard-establishment");
+  const ritualContainer = document.getElementById("daily-ritual-container");
 
   const moduleTitle = document.getElementById("module-title");
   const moduleEstablishment = document.getElementById("module-establishment");
@@ -59,7 +60,7 @@
     sauvegarde: {
       title: "Sauvegarde",
       icon: "💾",
-      description: "Export et restauration des données des établissements."
+      description: "Export et protection des données des établissements."
     }
   };
 
@@ -89,8 +90,13 @@
   function showDashboard(establishment) {
     hideAllScreens();
     dashboardScreen.hidden = false;
+
     dashboardEstablishment.textContent =
       "Établissement de " + establishment;
+
+    if (ritualContainer && window.ACTIVITIES) {
+      window.ACTIVITIES.renderDashboard(ritualContainer);
+    }
   }
 
   function showModule(moduleKey) {
