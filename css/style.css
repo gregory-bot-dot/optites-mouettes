@@ -1255,3 +1255,37 @@ footer span {
     white-space: normal !important;
   }
 }
+
+/* ========================================
+   BOUTON RETOUR EN HAUT
+======================================== */
+
+.back-to-top {
+  position: fixed !important;
+  right: 16px !important;
+  bottom: 22px !important;
+  z-index: 9999 !important;
+  width: 43px !important;
+  height: 43px !important;
+  min-height: 43px !important;
+  padding: 0 !important;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: none !important;
+  border-radius: 50% !important;
+  background: var(--ocean) !important;
+  color: #fff !important;
+  font-size: 23px !important;
+  font-weight: 900 !important;
+  box-shadow: 0 5px 18px rgba(16,59,77,.22) !important;
+  cursor: pointer;
+}
+
+.back-to-top.visible {
+  display: flex !important;
+}
+
+.back-to-top:active {
+  transform: scale(.92);
+}
