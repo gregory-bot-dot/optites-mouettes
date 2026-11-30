@@ -2135,3 +2135,119 @@ footer span {
 .daily-quote-card .daily-quote-text {
   color: #263f4a !important;
 }
+
+/* ========================================
+   ACCORDÉONS RITUEL ET ACTIVITÉS
+   ======================================== */
+
+.activity-accordion {
+  width: 100%;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e4eceb;
+  border-radius: 15px;
+  box-shadow: 0 3px 12px rgba(23, 78, 99, 0.045);
+}
+
+.activity-accordion-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 58px;
+  padding: 15px 17px;
+  border: none;
+  background: #ffffff;
+  color: #174e63;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.activity-accordion-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.activity-accordion-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #e7f5f2;
+  color: #267b83;
+  font-size: 19px;
+  transition: transform 0.2s ease;
+}
+
+.activity-accordion.is-open .activity-accordion-button {
+  border-bottom: 1px solid #e4eceb;
+  background: #f8fbfa;
+}
+
+.activity-accordion.is-open .activity-accordion-arrow {
+  background: #174e63;
+  color: #ffffff;
+}
+
+.activity-accordion-content {
+  padding: 16px;
+  animation: accordionReveal 0.2s ease;
+}
+
+.activity-accordion-content[hidden] {
+  display: none !important;
+}
+
+.activity-accordion-content .daily-activity-title {
+  margin-top: 0;
+}
+
+.activity-accordion-content .activity-form {
+  margin-top: 15px;
+}
+
+.activity-accordion:has(.ritual-accordion) {
+  border-left: 4px solid #65b9b2;
+}
+
+.ai-accordion {
+  border-left: 4px solid #ed8277;
+}
+
+.ai-accordion .activity-accordion-arrow {
+  background: #fff0ed;
+  color: #c96b61;
+}
+
+.ai-accordion.is-open .activity-accordion-arrow {
+  background: #ed8277;
+  color: #ffffff;
+}
+
+@keyframes accordionReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .activity-accordion-button {
+    min-height: 54px;
+    padding: 13px 14px;
+    font-size: 14px;
+  }
+
+  .activity-accordion-content {
+    padding: 13px;
+  }
+}
