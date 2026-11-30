@@ -4,16 +4,20 @@
 // ========================================
 // O P'TITES MOUETTES
 // MODULE PHARMACIE
-// Mémoire produits et fournisseurs
+// Synchronisation Firebase / Firestore
 // ========================================
 
 (() => {
   const STORAGE_PREFIX = "creche_pharmacie_";
+  const COLLECTION = "pharmacie";
 
   function render(container, establishment) {
     const storageKey = STORAGE_PREFIX + establishment;
 
     let products = [];
+    let saveQueue = Promise.resolve();
+    let cloudReady = false;
+    let cloudErrorShown = false;
 
     try {
       products = JSON.parse(localStorage.getItem(storageKey) || "[]");
@@ -25,12 +29,19 @@
       products = [];
     }
 
-    function save() {
-      localStorage.setItem(storageKey, JSON.stringify(products));
-    }
+    container.innerHTML = `
+      <section class="welcome-card">
+        <h2>💊 Pharmacie</h2>
+        <p>Chargement des données...</p>
+      </section>
+    `;
+
+    // ========================================
+    // OUTILS
+    // ========================================
 
     function escapeHTML(value) {
-      return String(value).replace(/[&<>"']/g, char => ({
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
@@ -38,6 +49,149 @@
         "'": "&#039;"
       })[char]);
     }
+
+    function unique(values) {
+      return [...new Set(values.filter(Boolean))];
+    }
+
+    function normalizeProducts(list) {
+      if (!Array.isArray(list)) return [];
+
+      return list.map(p => ({
+        ...p,
+        quantity: Number(p.quantity) || 0,
+        minimum: Number(p.minimum) || 0,
+        movements: Array.isArray(p.movements) ? p.movements : []
+      }));
+    }
+
+    function productKey(p) {
+      return [
+        String(p.name || "").trim().toLowerCase(),
+            String(p.category || "").trim().toLowerCase(),
+            String(p.unit || "").trim().toLowerCase()
+      ].join("|");
+    }
+
+    // ========================================
+    // CHARGEMENT FIREBASE ET MIGRATION
+    // ========================================
+
+    async function loadCloudData() {
+      if (!window.db) {
+        throw new Error("Firebase Firestore indisponible.");
+      }
+
+      if (!window.auth || !window.auth.currentUser) {
+        throw new Error("Utilisateur non connecté.");
+      }
+
+      const ref = window.db
+        .collection(COLLECTION)
+        .doc(establishment);
+
+      const localProducts = normalizeProducts(products);
+
+      const result = await window.db.runTransaction(async transaction => {
+        const snapshot = await transaction.get(ref);
+
+        // Première synchronisation :
+        // transfert des données locales vers Firebase.
+        if (!snapshot.exists) {
+          transaction.set(ref, {
+            establishment,
+            products: localProducts,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          return localProducts;
+        }
+
+        // Document Firebase existant :
+        // Firebase devient la source de référence.
+        const cloudProducts = normalizeProducts(
+          snapshot.data().products
+        );
+
+        // Ajouter les produits locaux absents du cloud,
+        // sans créer de doublons.
+        const existingKeys = new Set(
+          cloudProducts.map(productKey)
+        );
+
+        const missingLocalProducts = localProducts.filter(p => {
+          const key = productKey(p);
+
+          if (existingKeys.has(key)) return false;
+
+          existingKeys.add(key);
+          return true;
+        });
+
+        if (missingLocalProducts.length) {
+          const merged = [
+            ...cloudProducts,
+            ...missingLocalProducts
+          ];
+
+          transaction.set(ref, {
+            establishment,
+            products: merged,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          return merged;
+        }
+
+        return cloudProducts;
+      });
+
+      products = normalizeProducts(result);
+
+      localStorage.setItem(storageKey, JSON.stringify(products));
+      cloudReady = true;
+    }
+
+    // ========================================
+    // SAUVEGARDE LOCALE ET FIREBASE
+    // ========================================
+
+    function save() {
+      // Sauvegarde locale immédiate
+      localStorage.setItem(storageKey, JSON.stringify(products));
+
+      // Pas de sauvegarde cloud avant le chargement initial
+      if (!cloudReady) return;
+
+      const snapshot = JSON.parse(JSON.stringify(products));
+
+      saveQueue = saveQueue.then(async () => {
+        await window.db
+          .collection(COLLECTION)
+          .doc(establishment)
+          .set({
+            establishment,
+            products: snapshot,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+      }).catch(error => {
+        console.error("Erreur synchronisation pharmacie :", error);
+
+        if (!cloudErrorShown) {
+          cloudErrorShown = true;
+
+          alert(
+            "La sauvegarde locale est effectuée, mais la synchronisation Firebase a échoué. Vérifie ta connexion Internet."
+          );
+        }
+      });
+
+      return saveQueue;
+    }
+
+    // ========================================
+    // ALERTES
+    // ========================================
 
     function getAlerts() {
       return products.filter(p => p.quantity <= p.minimum);
@@ -52,14 +206,16 @@
 
       return products.filter(p => {
         if (!p.expiry) return false;
+
         const date = new Date(p.expiry + "T00:00:00");
+
         return date <= limit;
       });
     }
 
-    function unique(values) {
-      return [...new Set(values.filter(Boolean))];
-    }
+    // ========================================
+    // AFFICHAGE
+    // ========================================
 
     function display() {
       const categories = [
@@ -83,6 +239,9 @@
           <h2>💊 Pharmacie</h2>
           <p>Gestion de l'inventaire et des dates de péremption.</p>
           <p><strong>Établissement : ${escapeHTML(establishment)}</strong></p>
+          <p id="pharmacy-sync-status">
+            ☁️ Synchronisation Firebase activée
+          </p>
         </section>
 
         <section class="welcome-card">
@@ -178,18 +337,23 @@
                   <article style="border-bottom:1px solid #ddd;padding:12px 0;">
                     <strong>${escapeHTML(p.name)}</strong>
                     <p>${escapeHTML(p.category)}</p>
+
                     <p>Disponible :
                       <strong>${p.quantity} ${escapeHTML(p.unit)}</strong>
                     </p>
+
                     <p>Stock minimum : ${p.minimum} ${escapeHTML(p.unit)}</p>
+
                     <p>Péremption :
                       ${p.expiry
                         ? new Date(p.expiry + "T00:00:00").toLocaleDateString("fr-FR")
                         : "Non renseignée"}
                     </p>
+
                     <p>Fournisseur :
                       ${escapeHTML(p.supplier || "Non renseigné")}
                     </p>
+
                     <p>${p.quantity <= p.minimum
                       ? "⚠️ Stock faible"
                       : "✅ Stock suffisant"}</p>
@@ -212,6 +376,7 @@
 
                     <div id="pharmacy-history-${index}" hidden>
                       <strong>Historique des mouvements</strong>
+
                       ${
                         p.movements.length
                           ? [...p.movements].reverse().map(m => `
@@ -219,7 +384,9 @@
                               ${m.type === "initial" ? "Stock initial" :
                                 m.type === "entry" ? "Entrée" : "Sortie"}
                               : ${m.quantity} ${escapeHTML(p.unit)}
-                              <br>Stock après opération : ${m.stockAfter ?? "Non renseigné"}
+                              <br>Stock après opération :
+                              ${m.stockAfter ?? "Non renseigné"}
+                              ${escapeHTML(p.unit)}
                               <br><small>${new Date(m.date).toLocaleString("fr-FR")}</small>
                             </p>
                           `).join("")
@@ -233,6 +400,10 @@
           </div>
         </section>
       `;
+
+      // ========================================
+      // MÉMOIRE PRODUITS / FOURNISSEURS
+      // ========================================
 
       const nameInput = container.querySelector("#pharmacy-name");
       const categoryInput = container.querySelector("#pharmacy-category");
@@ -253,13 +424,19 @@
         }
       });
 
+      // ========================================
+      // AJOUT PRODUIT
+      // ========================================
+
       container.querySelector("#pharmacy-form")
         .addEventListener("submit", event => {
           event.preventDefault();
 
           const name = nameInput.value.trim();
           const category = categoryInput.value;
-          const quantity = Number(container.querySelector("#pharmacy-quantity").value);
+          const quantity = Number(
+            container.querySelector("#pharmacy-quantity").value
+          );
           const minimum = Number(minimumInput.value);
           const unit = unitInput.value.trim();
           const expiry = container.querySelector("#pharmacy-expiry").value;
@@ -287,17 +464,29 @@
           display();
         });
 
+      // ========================================
+      // ENTRÉES DE STOCK
+      // ========================================
+
       container.querySelectorAll("[data-entry]").forEach(button => {
         button.addEventListener("click", () =>
           moveStock(Number(button.dataset.entry), "entry")
         );
       });
 
+      // ========================================
+      // SORTIES DE STOCK
+      // ========================================
+
       container.querySelectorAll("[data-exit]").forEach(button => {
         button.addEventListener("click", () =>
           moveStock(Number(button.dataset.exit), "exit")
         );
       });
+
+      // ========================================
+      // HISTORIQUE
+      // ========================================
 
       container.querySelectorAll("[data-history]").forEach(button => {
         button.addEventListener("click", () => {
@@ -313,6 +502,10 @@
         });
       });
 
+      // ========================================
+      // SUPPRESSION
+      // ========================================
+
       container.querySelectorAll("[data-delete]").forEach(button => {
         button.addEventListener("click", () => {
           const index = Number(button.dataset.delete);
@@ -326,12 +519,18 @@
       });
     }
 
+    // ========================================
+    // MOUVEMENTS
+    // ========================================
+
     function moveStock(index, type) {
       const product = products[index];
       if (!product) return;
 
       const quantity = Number(prompt(
-        type === "entry" ? "Quantité reçue :" : "Quantité utilisée ou sortie :"
+        type === "entry"
+          ? "Quantité reçue :"
+          : "Quantité utilisée ou sortie :"
       ));
 
       if (!Number.isFinite(quantity) || quantity <= 0) return;
@@ -341,7 +540,9 @@
         return;
       }
 
-      product.quantity += type === "entry" ? quantity : -quantity;
+      product.quantity += type === "entry"
+        ? quantity
+        : -quantity;
 
       product.movements.push({
         type,
@@ -354,8 +555,26 @@
       display();
     }
 
-    save();
-    display();
+    // ========================================
+    // INITIALISATION
+    // ========================================
+
+    loadCloudData()
+      .then(() => {
+        display();
+      })
+      .catch(error => {
+        console.error("Chargement Firebase pharmacie :", error);
+
+        container.innerHTML = `
+          <section class="welcome-card">
+            <h2>⚠️ Synchronisation impossible</h2>
+            <p>Les données de la pharmacie n'ont pas pu être chargées depuis Firebase.</p>
+            <p>Vérifie ta connexion Internet puis recharge le module.</p>
+            <p>Les données locales sont conservées.</p>
+          </section>
+        `;
+      });
   }
 
   window.PHARMACIE = { render };
