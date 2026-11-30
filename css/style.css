@@ -1103,3 +1103,39 @@ footer span {
     font-size: 16px !important;
   }
 }
+
+/* ========================================
+   MODULES — SUPPRESSION DU BLOC REDONDANT
+======================================== */
+
+/* Supprime le gros encadré de présentation
+   situé entre l'en-tête et le contenu */
+#module-screen > .welcome-card {
+  display: none !important;
+}
+
+/* En-tête des modules plus compact */
+#module-screen .app-header {
+  margin: 0 0 12px !important;
+  gap: 10px !important;
+}
+
+#module-screen .app-header h1 {
+  font-size: 21px !important;
+  line-height: 1.15 !important;
+}
+
+#module-screen .app-header .eyebrow {
+  font-size: 9px !important;
+  margin-bottom: 3px !important;
+}
+
+#module-screen .app-header .subtitle {
+  font-size: 12px !important;
+  margin-top: 3px !important;
+}
+
+/* Le contenu démarre immédiatement sous le titre */
+#module-content {
+  margin-top: 5px !important;
+}
