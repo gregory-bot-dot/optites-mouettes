@@ -124,6 +124,8 @@
 
 } else if (moduleKey === "nettoyage" && window.NETTOYAGE) {
   window.NETTOYAGE.render(moduleContent, establishment);
+} else if (moduleKey === "rapports" && window.RAPPORTS) {
+  window.RAPPORTS.render(moduleContent, establishment);
 } else {
 
   moduleContent.textContent =
