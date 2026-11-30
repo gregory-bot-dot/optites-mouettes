@@ -1139,3 +1139,63 @@ footer span {
 #module-content {
   margin-top: 5px !important;
 }
+
+/* ========================================
+   O'PTITES MOUETTES — CARTES DE CONTENU COMPACTES
+======================================== */
+
+/* Encadrés généraux */
+#module-content > div,
+#module-content > section {
+  margin-top: 10px !important;
+  margin-bottom: 10px !important;
+}
+
+/* Cartes et panneaux internes */
+#module-content .card,
+#module-content .panel,
+#module-content .section-card,
+#module-content .overview-card,
+#module-content .stats-card,
+#module-content .info-card {
+  padding: 12px !important;
+  border-radius: 15px !important;
+}
+
+/* Titres dans les encadrés */
+#module-content .card h2,
+#module-content .panel h2,
+#module-content .section-card h2,
+#module-content .overview-card h2 {
+  font-size: 15px !important;
+  margin: 0 0 8px !important;
+}
+
+/* Statistiques et chiffres */
+#module-content .stat-value,
+#module-content .stat-number,
+#module-content .stats-card strong {
+  font-size: 22px !important;
+}
+
+/* Descriptions */
+#module-content .card p,
+#module-content .panel p,
+#module-content .section-card p,
+#module-content .info-card p {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+
+/* Espacements entre éléments */
+#module-content .card + .card,
+#module-content .panel + .panel,
+#module-content .section-card + .section-card {
+  margin-top: 8px !important;
+}
+
+/* Éviter les grands blocs vides */
+#module-content div:empty,
+#module-content section:empty {
+  display: none !important;
+}
