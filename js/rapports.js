@@ -253,7 +253,15 @@ result.stocksInventory = products.map(product => ({
         const products = readStorage(
           PHARMACY_PREFIX + establishment, []
         );
-
+result.pharmacyInventory = products.map(product => ({
+  produit: product.name,
+  categorie: product.category,
+  quantite: product.quantity,
+  minimum: product.minimum,
+  unite: product.unit,
+  fournisseur: product.supplier,
+  peremption: product.expiry
+}));
         products.forEach(product => {
           (product.movements || []).forEach(movement => {
             if (inPeriod(movement.date, period.start, period.end)) {
