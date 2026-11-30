@@ -4,7 +4,7 @@
 // ========================================
 // O P'TITES MOUETTES
 // MODULE NETTOYAGE
-// Planning et historique des tâches
+// Planning, historique et mémorisation
 // ========================================
 
 (() => {
@@ -95,13 +95,18 @@
           <h2>➕ Ajouter une tâche</h2>
 
           <form id="clean-form">
+
             <label for="clean-name">Nom de la tâche</label>
             <input id="clean-name" type="text"
+              list="clean-name-list"
               placeholder="Ex : Nettoyage des tables" required>
+            <datalist id="clean-name-list"></datalist>
 
             <label for="clean-zone">Zone ou équipement</label>
             <input id="clean-zone" type="text"
+              list="clean-zone-list"
               placeholder="Ex : Salle de vie" required>
+            <datalist id="clean-zone-list"></datalist>
 
             <label for="clean-frequency">Fréquence</label>
             <select id="clean-frequency" required>
@@ -135,6 +140,52 @@
 
     const taskList = container.querySelector("#clean-task-list");
     const historyList = container.querySelector("#clean-history");
+
+    const nameInput = container.querySelector("#clean-name");
+    const zoneInput = container.querySelector("#clean-zone");
+    const frequencyInput = container.querySelector("#clean-frequency");
+
+    const nameList = container.querySelector("#clean-name-list");
+    const zoneList = container.querySelector("#clean-zone-list");
+
+    function refreshSuggestions() {
+      const knownTasks = [
+        ...new Map(
+          data.tasks.map(task => [
+            task.name.trim().toLowerCase(),
+            task
+          ])
+        ).values()
+      ];
+
+      const knownZones = [
+        ...new Set(
+          data.tasks
+            .map(task => task.zone.trim())
+            .filter(Boolean)
+        )
+      ];
+
+      nameList.innerHTML = knownTasks.map(task => `
+        <option value="${escapeHTML(task.name)}"></option>
+      `).join("");
+
+      zoneList.innerHTML = knownZones.map(zone => `
+        <option value="${escapeHTML(zone)}"></option>
+      `).join("");
+    }
+
+    nameInput.addEventListener("change", () => {
+      const selected = data.tasks.find(task =>
+        task.name.trim().toLowerCase() ===
+        nameInput.value.trim().toLowerCase()
+      );
+
+      if (!selected) return;
+
+      zoneInput.value = selected.zone;
+      frequencyInput.value = selected.frequency;
+    });
 
     function refresh() {
       const currentDate = today();
@@ -198,6 +249,8 @@
             </article>
           `).join("")
         : "<p>Aucune réalisation enregistrée.</p>";
+
+      refreshSuggestions();
     }
 
     container.querySelector("#clean-form").addEventListener(
@@ -205,10 +258,9 @@
       event => {
         event.preventDefault();
 
-        const name = container.querySelector("#clean-name").value.trim();
-        const zone = container.querySelector("#clean-zone").value.trim();
-        const frequency =
-          container.querySelector("#clean-frequency").value;
+        const name = nameInput.value.trim();
+        const zone = zoneInput.value.trim();
+        const frequency = frequencyInput.value;
         const date = container.querySelector("#clean-date").value;
 
         if (!name || !zone || !date) return;
@@ -231,8 +283,11 @@
     );
 
     taskList.addEventListener("click", event => {
-      const doneId = event.target.dataset.done;
-      const deleteId = event.target.dataset.delete;
+      const button = event.target.closest("button");
+      if (!button) return;
+
+      const doneId = button.dataset.done;
+      const deleteId = button.dataset.delete;
 
       if (doneId) {
         const task = data.tasks.find(item => item.id === doneId);
