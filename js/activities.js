@@ -3,8 +3,8 @@
 
 // ========================================
 // O P'TITES MOUETTES
-// RITUEL DU JOUR ET ACTIVITÉS IA
-// Version séparée et modernisée
+// CITATION - RITUEL - ACTIVITÉS IA
+// Version avec deux espaces dépliables
 // ========================================
 
 (() => {
@@ -25,7 +25,7 @@
   ];
 
   // ========================================
-  // BIBLIOTHÈQUE DES RITUELS
+  // RITUELS PRÉENREGISTRÉS
   // ========================================
 
   const RITUALS = [
@@ -164,7 +164,7 @@
   }
 
   // ========================================
-  // COMMUNICATION AVEC L'IA
+  // IA
   // ========================================
 
   function extractMessage(data) {
@@ -279,21 +279,15 @@ en respectant exactement cette structure :
   }
 
   // ========================================
-  // AFFICHAGE DES DÉTAILS
+  // DÉTAILS D'UNE ACTIVITÉ
   // ========================================
 
-  function renderActivityDetails(parent, activity, includeSummary) {
-    parent.innerHTML = "";
+  function renderActivityDetails(parent, activity) {
+    parent.replaceChildren();
 
     parent.appendChild(
       makeElement("h3", "activity-generated-title", activity.title)
     );
-
-    if (includeSummary && activity.summary) {
-      parent.appendChild(
-        makeElement("p", "activity-detail-summary", activity.summary)
-      );
-    }
 
     addSection(parent, "🎯 Objectif d'éveil", activity.objective);
     addSection(parent, "🧺 Matériel", activity.materials);
@@ -303,22 +297,56 @@ en respectant exactement cette structure :
   }
 
   // ========================================
-  // AFFICHAGE DU TABLEAU DE BORD
+  // ONGLET DÉPLIABLE
+  // ========================================
+
+  function createAccordion(title, icon, contentClass) {
+    const wrapper = makeElement("section", "activity-accordion " + contentClass);
+
+    const button = makeElement("button", "activity-accordion-button");
+    button.type = "button";
+    button.setAttribute("aria-expanded", "false");
+
+    const label = makeElement("span", "activity-accordion-label");
+    label.textContent = icon + " " + title;
+
+    const arrow = makeElement("span", "activity-accordion-arrow", "⌄");
+    arrow.setAttribute("aria-hidden", "true");
+
+    button.append(label, arrow);
+
+    const content = makeElement("div", "activity-accordion-content");
+    content.hidden = true;
+
+    button.addEventListener("click", () => {
+      const isOpening = content.hidden;
+
+      content.hidden = !isOpening;
+      button.setAttribute("aria-expanded", String(isOpening));
+      wrapper.classList.toggle("is-open", isOpening);
+      arrow.textContent = isOpening ? "⌃" : "⌄";
+    });
+
+    wrapper.append(button, content);
+
+    return { wrapper, content };
+  }
+
+  // ========================================
+  // TABLEAU DE BORD
   // ========================================
 
   function renderDashboard(container) {
     if (!container) return;
 
-    container.innerHTML = "";
+    container.replaceChildren();
 
     const quote = QUOTES[dayIndex(QUOTES.length)];
     const ritual = RITUALS[dayIndex(RITUALS.length)];
 
     const layout = makeElement("div", "daily-ritual");
 
-    // ----------------------------------------
-    // CITATION DU JOUR
-    // ----------------------------------------
+    // CITATION
 
     const quoteCard = makeElement("section", "daily-quote-card");
 
@@ -330,72 +358,43 @@ en respectant exactement cette structure :
       makeElement("p", "daily-quote-text", "« " + quote + " »")
     );
 
-    // ----------------------------------------
-    // RITUEL PRÉENREGISTRÉ
-    // ----------------------------------------
+    // RITUEL DU JOUR
 
-    const ritualCard = makeElement("section", "daily-activity-card ritual-library-card");
-
-    ritualCard.appendChild(
-      makeElement("p", "daily-ritual-eyebrow", "🌿 LE RITUEL DU JOUR")
+    const ritualAccordion = createAccordion(
+      "Rituel du jour",
+      "🌿",
+      "ritual-accordion"
     );
 
-    ritualCard.appendChild(
+    ritualAccordion.content.appendChild(
       makeElement("h3", "daily-activity-title", ritual.title)
     );
 
-    ritualCard.appendChild(
+    ritualAccordion.content.appendChild(
       makeElement("p", "daily-activity-summary", ritual.summary)
     );
 
-    const ritualToggle = makeElement(
-      "button",
-      "activity-primary-button",
-      "Voir le déroulement du rituel"
-    );
-
-    ritualToggle.type = "button";
-    ritualToggle.setAttribute("aria-expanded", "false");
-
     const ritualDetails = makeElement("div", "activity-ritual-details");
-    ritualDetails.hidden = true;
 
-    renderActivityDetails(ritualDetails, ritual, false);
+    renderActivityDetails(ritualDetails, ritual);
 
-    ritualToggle.addEventListener("click", () => {
-      ritualDetails.hidden = !ritualDetails.hidden;
+    ritualAccordion.content.appendChild(ritualDetails);
 
-      ritualToggle.textContent = ritualDetails.hidden
-        ? "Voir le déroulement du rituel"
-        : "Masquer le déroulement";
+    // CRÉATION IA
 
-      ritualToggle.setAttribute(
-        "aria-expanded",
-        String(!ritualDetails.hidden)
-      );
-    });
-
-    ritualCard.append(ritualToggle, ritualDetails);
-
-    // ----------------------------------------
-    // CRÉATION D'ACTIVITÉ AVEC L'IA
-    // ----------------------------------------
-
-    const aiCard = makeElement("section", "daily-activity-card ai-activity-card");
-
-    aiCard.appendChild(
-      makeElement("p", "daily-ritual-eyebrow", "🤖 CRÉATION D'ACTIVITÉ AVEC L'IA")
+    const aiAccordion = createAccordion(
+      "Création d'activité",
+      "✨",
+      "ai-accordion"
     );
 
-    aiCard.appendChild(
-      makeElement("h3", "daily-activity-title", "Imaginez une nouvelle activité")
-    );
+    const aiContent = aiAccordion.content;
 
-    aiCard.appendChild(
+    aiContent.appendChild(
       makeElement(
         "p",
         "daily-activity-summary",
-        "Préparez une activité personnalisée selon votre groupe d'enfants, la durée et vos envies."
+        "Imaginez une activité personnalisée selon votre groupe d'enfants, la durée et vos envies."
       )
     );
 
@@ -517,7 +516,7 @@ en respectant exactement cette structure :
       try {
         const activity = await generateActivity(parameters);
 
-        renderActivityDetails(generatedContent, activity, false);
+        renderActivityDetails(generatedContent, activity);
 
         generatedPanel.hidden = false;
         regenerateButton.hidden = false;
@@ -529,7 +528,6 @@ en respectant exactement cette structure :
         status.textContent =
           "L'activité n'a pas pu être générée : " +
           (error.message || "service momentanément indisponible.");
-
       } finally {
         generating = false;
 
@@ -568,20 +566,18 @@ en respectant exactement cette structure :
       }
     });
 
-    aiCard.append(
+    aiContent.append(
       form,
       status,
       generatedPanel
     );
 
-    // ----------------------------------------
-    // ASSEMBLAGE FINAL
-    // ----------------------------------------
+    // ASSEMBLAGE
 
     layout.append(
       quoteCard,
-      ritualCard,
-      aiCard
+      ritualAccordion.wrapper,
+      aiAccordion.wrapper
     );
 
     container.appendChild(layout);
