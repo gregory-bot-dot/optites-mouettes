@@ -4,7 +4,7 @@
 // ========================================
 // O P'TITES MOUETTES
 // MODULE SAUVEGARDE
-// Export complet des données Firebase
+// Interface modernisée
 // ========================================
 
 (() => {
@@ -15,103 +15,177 @@
     haccp: "temps"
   };
 
-  const ESTABLISHMENTS = [
-    "Douarnenez",
-    "Concarneau"
-  ];
+  const ESTABLISHMENTS = ["Douarnenez", "Concarneau"];
 
-  function createElement(tag, text) {
-    const element = document.createElement(tag);
-    if (text !== undefined) element.textContent = text;
-    return element;
+  const style = {
+    card: "background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px;",
+    muted: "color:#64748b;font-size:13px;line-height:1.5;",
+    title: "font-size:17px;font-weight:700;color:#172033;margin:0;",
+    button: "width:100%;padding:15px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:15px;font-weight:700;cursor:pointer;"
+  };
+
+  function element(tag, text, css) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (css) node.style.cssText = css;
+    return node;
   }
 
   function render(container) {
     container.innerHTML = "";
 
-    const section = createElement("div");
-    section.style.cssText =
-      "display:flex;flex-direction:column;gap:16px;";
+    const page = element("div");
+    page.style.cssText =
+      "display:flex;flex-direction:column;gap:16px;padding-bottom:20px;";
 
-    const intro = createElement("div");
-    intro.style.cssText =
-      "padding:16px;border-radius:12px;background:var(--card-bg,#f3f4f6);";
+    const header = element("div");
+    header.style.cssText =
+      "background:linear-gradient(135deg,#172554,#2563eb);" +
+      "color:white;padding:22px;border-radius:18px;";
 
-    const heading = createElement("h3", "Sauvegarde des données");
-    const description = createElement(
+    const headerIcon = element("div", "💾");
+    headerIcon.style.cssText = "font-size:30px;margin-bottom:10px;";
+
+    const headerTitle = element("h3", "Sauvegarde & sécurité");
+    headerTitle.style.cssText =
+      "font-size:21px;font-weight:800;margin:0 0 8px;";
+
+    const headerText = element(
       "p",
-      "Télécharge une copie de sécurité des données des deux établissements."
+      "Protégez les données de vos deux établissements en conservant une copie sur votre appareil."
     );
+    headerText.style.cssText =
+      "font-size:13px;line-height:1.6;margin:0;color:#dbeafe;";
 
-    description.style.cssText = "margin:8px 0 0;";
+    header.append(headerIcon, headerTitle, headerText);
 
-    intro.append(heading, description);
+    const establishmentsTitle = element("h4", "Vos établissements", style.title);
+    const establishmentGrid = element("div");
+    establishmentGrid.style.cssText =
+      "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;";
 
-    const details = createElement("div");
-    details.style.cssText =
-      "padding:16px;border:1px solid var(--border-color,#ddd);border-radius:12px;";
+    ESTABLISHMENTS.forEach((name, index) => {
+      const card = element("div");
+      card.style.cssText =
+        "background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px;";
 
-    const detailsTitle = createElement("strong", "Contenu de la sauvegarde");
-    const list = createElement("ul");
+      const icon = element("div", "🏫");
+      icon.style.cssText = "font-size:23px;margin-bottom:8px;";
 
-    [
-      "Relevés et réceptions HACCP",
-      "Inventaires et mouvements des stocks",
-      "Inventaires et mouvements de pharmacie",
-      "Planning et historique du nettoyage",
-      "Données de Douarnenez et Concarneau"
-    ].forEach((item) => {
-      list.appendChild(createElement("li", item));
+      const label = element("strong", name);
+      label.style.cssText = "display:block;font-size:14px;color:#172033;";
+
+      const number = element(
+        "div",
+        "Établissement " + (index + 1),
+        "font-size:11px;color:#64748b;margin-top:4px;"
+      );
+
+      card.append(icon, label, number);
+      establishmentGrid.appendChild(card);
     });
 
-    details.append(detailsTitle, list);
+    const dataTitle = element("h4", "Données incluses", style.title);
 
-    const button = createElement(
-      "button",
-      "Télécharger la sauvegarde complète"
-    );
+    const dataCard = element("div");
+    dataCard.style.cssText = style.card +
+      "display:grid;grid-template-columns:1fr 1fr;gap:16px;";
 
-    button.type = "button";
-    button.style.cssText =
-      "padding:14px 18px;border:0;border-radius:10px;" +
-      "background:#2563eb;color:white;font-weight:600;" +
-      "font-size:15px;cursor:pointer;";
+    const categories = [
+      ["🌡️", "Hygiène & HACCP"],
+      ["📦", "Gestion des stocks"],
+      ["💊", "Pharmacie"],
+      ["🧹", "Nettoyage"]
+    ];
 
-    const status = createElement(
+    categories.forEach(([icon, label]) => {
+      const item = element("div");
+      item.style.cssText =
+        "display:flex;align-items:center;gap:9px;min-width:0;";
+
+      const symbol = element("span", icon);
+      symbol.style.cssText = "font-size:21px;";
+
+      const name = element("span", label);
+      name.style.cssText =
+        "font-size:12px;font-weight:600;color:#334155;";
+
+      item.append(symbol, name);
+      dataCard.appendChild(item);
+    });
+
+    const backupCard = element("div");
+    backupCard.style.cssText = style.card +
+      "display:flex;flex-direction:column;gap:12px;";
+
+    const backupTitle = element("h4", "Sauvegarde complète", style.title);
+
+    const backupText = element(
       "p",
-      "La sauvegarde ne modifie aucune donnée dans Firebase."
+      "Un seul fichier JSON réunira les données de Douarnenez et Concarneau.",
+      style.muted
     );
 
+    const button = element("button", "⬇ Télécharger ma sauvegarde");
+    button.type = "button";
+    button.style.cssText = style.button;
+
+    const status = element(
+      "p",
+      "Aucune sauvegarde effectuée pendant cette session.",
+      style.muted
+    );
     status.setAttribute("role", "status");
-    status.style.cssText = "margin:0;font-size:14px;";
+    status.setAttribute("aria-live", "polite");
+    status.style.margin = "0";
 
     button.addEventListener("click", async () => {
       if (button.disabled) return;
 
       button.disabled = true;
-      button.textContent = "Préparation de la sauvegarde…";
-      status.textContent = "Récupération des données Firebase…";
+      button.style.opacity = "0.65";
+      button.textContent = "Préparation en cours…";
+      status.textContent = "Connexion à Firebase et récupération des données…";
 
       try {
         const backup = await createBackup();
         downloadBackup(backup);
 
         status.textContent =
-          "Sauvegarde préparée. Vérifie que le fichier JSON a bien été téléchargé.";
+          "✓ Fichier préparé. Vérifiez le téléchargement sur votre iPhone.";
       } catch (error) {
         console.error("Erreur sauvegarde :", error);
-
         status.textContent =
-          "La sauvegarde a échoué : " +
+          "Échec de la sauvegarde : " +
           (error.message || "erreur inconnue");
       } finally {
         button.disabled = false;
-        button.textContent = "Télécharger la sauvegarde complète";
+        button.style.opacity = "1";
+        button.textContent = "⬇ Télécharger ma sauvegarde";
       }
     });
 
-    section.append(intro, details, button, status);
-    container.appendChild(section);
+    backupCard.append(backupTitle, backupText, button, status);
+
+    const notice = element(
+      "p",
+      "ℹ️ Cette sauvegarde est une copie indépendante. Elle ne modifie pas les données enregistrées dans Firebase.",
+      style.muted
+    );
+    notice.style.cssText +=
+      "background:#eff6ff;padding:12px;border-radius:10px;margin:0;";
+
+    page.append(
+      header,
+      establishmentsTitle,
+      establishmentGrid,
+      dataTitle,
+      dataCard,
+      backupCard,
+      notice
+    );
+
+    container.appendChild(page);
   }
 
   async function createBackup() {
@@ -127,53 +201,47 @@
     };
 
     for (const establishment of ESTABLISHMENTS) {
-      const establishmentData = {};
+      const data = {};
 
-      const collections = [
+      for (const collectionName of [
         COLLECTIONS.stocks,
         COLLECTIONS.pharmacie,
         COLLECTIONS.nettoyage
-      ];
-
-      for (const collectionName of collections) {
+      ]) {
         const document = await window.db
           .collection(collectionName)
           .doc(establishment)
           .get();
 
-        establishmentData[collectionName] = document.exists
+        data[collectionName] = document.exists
           ? document.data()
           : null;
       }
 
-      const haccpSnapshot = await window.db
+      const snapshot = await window.db
         .collection(COLLECTIONS.haccp)
         .where("establishment", "==", establishment)
         .get();
 
-      establishmentData[COLLECTIONS.haccp] =
-        haccpSnapshot.docs.map((document) => ({
-          id: document.id,
-          ...document.data()
-        }));
+      data[COLLECTIONS.haccp] = snapshot.docs.map((document) => ({
+        id: document.id,
+        ...document.data()
+      }));
 
-      backup.establishments[establishment] = establishmentData;
+      backup.establishments[establishment] = data;
     }
 
     return backup;
   }
 
   function downloadBackup(backup) {
-    const content = JSON.stringify(backup, null, 2);
-
     const blob = new Blob(
-      [content],
+      [JSON.stringify(backup, null, 2)],
       { type: "application/json;charset=utf-8" }
     );
 
     const url = URL.createObjectURL(blob);
-    const link = createElement("a");
-
+    const link = element("a");
     const date = new Date().toISOString().slice(0, 10);
 
     link.href = url;
@@ -186,8 +254,6 @@
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
-  window.SAUVEGARDE = {
-    render
-  };
+  window.SAUVEGARDE = { render };
 
 })();
