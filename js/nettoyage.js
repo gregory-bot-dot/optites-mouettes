@@ -5,10 +5,12 @@
 // O P'TITES MOUETTES
 // MODULE NETTOYAGE
 // Planning, historique et mémorisation
+// Synchronisation Firebase
 // ========================================
 
 (() => {
   const STORAGE_PREFIX = "creche_nettoyage_";
+  const COLLECTION = "nettoyage";
 
   const frequencies = {
     "Quotidienne": 1,
@@ -44,7 +46,7 @@
     return new Date(date + "T12:00:00").toLocaleDateString("fr-FR");
   }
 
-  function load(key) {
+  function loadLocal(key) {
     try {
       const data = JSON.parse(
         localStorage.getItem(key) || '{"tasks":[],"history":[]}'
@@ -59,13 +61,143 @@
     }
   }
 
-  function save(key, data) {
+  function saveLocal(key, data) {
     localStorage.setItem(key, JSON.stringify(data));
+  }
+
+  function taskKey(task) {
+    return [
+      String(task.name || "").trim().toLowerCase(),
+      String(task.zone || "").trim().toLowerCase(),
+      String(task.frequency || "")
+    ].join("|");
+  }
+
+  function historyKey(item) {
+    return [
+      String(item.name || "").trim().toLowerCase(),
+      String(item.zone || "").trim().toLowerCase(),
+      String(item.date || ""),
+      String(item.person || "").trim().toLowerCase()
+    ].join("|");
+  }
+
+  function mergeData(cloudData, localData) {
+    const tasks = Array.isArray(cloudData.tasks)
+      ? [...cloudData.tasks]
+      : [];
+
+    const history = Array.isArray(cloudData.history)
+      ? [...cloudData.history]
+      : [];
+
+    const taskIds = new Set(
+      tasks.map(task => String(task.id || ""))
+    );
+
+    const taskKeys = new Set(tasks.map(taskKey));
+
+    localData.tasks.forEach(task => {
+      const id = String(task.id || "");
+      const key = taskKey(task);
+
+      if (!taskIds.has(id) && !taskKeys.has(key)) {
+        tasks.push(task);
+        taskIds.add(id);
+        taskKeys.add(key);
+      }
+    });
+
+    const historyKeys = new Set(history.map(historyKey));
+
+    localData.history.forEach(item => {
+      const key = historyKey(item);
+
+      if (!historyKeys.has(key)) {
+        history.push(item);
+        historyKeys.add(key);
+      }
+    });
+
+    return { tasks, history };
+  }
+
+  async function loadCloudData(establishment, localData) {
+    if (!window.db || !window.auth || !window.auth.currentUser) {
+      throw new Error("Firebase ou utilisateur non connecté.");
+    }
+
+    const ref = window.db
+      .collection(COLLECTION)
+      .doc(establishment);
+
+    const result = await window.db.runTransaction(async transaction => {
+      const snapshot = await transaction.get(ref);
+
+      if (!snapshot.exists) {
+        transaction.set(ref, localData);
+        return localData;
+      }
+
+      const cloudData = snapshot.data() || {
+        tasks: [],
+        history: []
+      };
+
+      const merged = mergeData(cloudData, localData);
+
+      transaction.set(ref, merged);
+
+      return merged;
+    });
+
+    return result;
   }
 
   function render(container, establishment) {
     const storageKey = STORAGE_PREFIX + establishment;
-    const data = load(storageKey);
+
+    let data = loadLocal(storageKey);
+    let cloudReady = false;
+    let cloudErrorDisplayed = false;
+    let saveQueue = Promise.resolve();
+
+    function save() {
+      saveLocal(storageKey, data);
+
+      if (!cloudReady) return;
+
+      if (!window.db || !window.auth || !window.auth.currentUser) {
+        if (!cloudErrorDisplayed) {
+          cloudErrorDisplayed = true;
+          alert("Sauvegarde locale effectuée, mais Firebase n'est pas connecté.");
+        }
+        return;
+      }
+
+      const snapshot = {
+        tasks: data.tasks,
+        history: data.history
+      };
+
+      const ref = window.db
+        .collection(COLLECTION)
+        .doc(establishment);
+
+      saveQueue = saveQueue
+        .catch(() => {})
+        .then(() => ref.set(snapshot))
+        .catch(error => {
+          console.error("Erreur synchronisation Nettoyage :", error);
+
+          if (!cloudErrorDisplayed) {
+            cloudErrorDisplayed = true;
+            alert(
+              "La sauvegarde locale est effectuée, mais la synchronisation Firebase a échoué."
+            );
+          }
+        });
+    }
 
     container.innerHTML = `
       <div class="cleaning-module">
@@ -273,7 +405,7 @@
           nextDate: date
         });
 
-        save(storageKey, data);
+        save();
 
         event.target.reset();
         container.querySelector("#clean-date").value = today();
@@ -313,7 +445,7 @@
           frequencies[task.frequency]
         );
 
-        save(storageKey, data);
+        save();
         refresh();
       }
 
@@ -324,12 +456,40 @@
           item => item.id !== deleteId
         );
 
-        save(storageKey, data);
+        save();
         refresh();
       }
     });
 
     refresh();
+
+    // Chargement et synchronisation Firebase
+    loadCloudData(establishment, data)
+      .then(cloudData => {
+        data = {
+          tasks: cloudData.tasks,
+          history: cloudData.history
+        };
+
+        saveLocal(storageKey, data);
+        cloudReady = true;
+
+        refresh();
+
+        console.log(
+          "Nettoyage synchronisé avec Firebase :",
+          establishment
+        );
+      })
+      .catch(error => {
+        console.error("Chargement Firebase Nettoyage :", error);
+
+        cloudReady = false;
+
+        alert(
+          "Synchronisation Nettoyage impossible. Les données locales sont conservées. Vérifie ta connexion."
+        );
+      });
   }
 
   window.NETTOYAGE = { render };
